@@ -99,6 +99,30 @@ Item {
             veyra.pushKbm = Object.assign({}, veyra.pushKbm, {captured: true})
             compare(kbm.statusText, qsTr("正在使用：主机收到的是鼠标和键盘 · 按 %1 交还").arg("F12"))
         }
+        // 4.5.9: an Xbox on a capture card cannot take keys; the window says so and opens Xbox streaming
+        // (a report that mouse and keyboard "do not work for Xbox").
+        function test_an_xbox_on_a_capture_card_is_sent_to_xbox_streaming() {
+            control("pushfps-kbm-on").toggled(true)
+            const fixRow = control("pushfps-kbm-window-fix-row")
+            veyra.ps5Profiles = [{id: "p", label: "PS5"}]
+            veyra.pushKbm = Object.assign({}, veyra.pushKbm, {on: true, available: false, captured: false,
+                                                              waiting: "capture-xbox", waitingText: "use Xbox streaming"})
+            compare(kbm.statusText, "use Xbox streaming", "the status line says what is missing")
+            tryVerify(function() { return fixRow.visible }, 3000, "one button")
+            compare(fixRow.label, qsTr("Xbox 串流"), "it is Xbox streaming, not PS5 control, even with a PS5 paired")
+            const button = control("pushfps-kbm-window-fix")
+            compare(button.text, qsTr("打开"))
+            let page = ""
+            const opened = function(p) { page = p }
+            veyra.navigate.connect(opened)
+            button.clicked()
+            veyra.navigate.disconnect(opened)
+            compare(page, "xbox", "the Xbox window opens")
+            compare(veyra.ps5ControlCalls.length, 0, "PS5 control is left alone")
+            veyra.ps5Profiles = []
+            veyra.pushKbm = Object.assign({}, veyra.pushKbm, {waiting: "", waitingText: ""})
+            control("pushfps-kbm-on").toggled(false)
+        }
         // 4.5.7: switched on with a capture card alone (the report of 27 November 2026) the window says what is
         // missing and offers the one step that fixes it.
         function test_a_capture_card_alone_says_what_is_missing_and_offers_the_fix() {

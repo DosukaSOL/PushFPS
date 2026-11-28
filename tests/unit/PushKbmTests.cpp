@@ -224,6 +224,15 @@ int main() {
         check(waitingFor(xbox) == Waiting::XboxNoPad, "an Xbox stream with its controller switched off");
         xbox.xboxStreamPad = true;
         check(waitingFor(xbox) == Waiting::Ready, "an Xbox stream with its controller on");
+        // 4.5.9: an Xbox on a capture card (quick setup's console): keys only reach it through Xbox streaming.
+        Sources xcard; xcard.playing = true; xcard.captureCard = true; xcard.consoleXbox = true;
+        check(waitingFor(xcard) == Waiting::CaptureXbox, "an Xbox on a capture card: Xbox streaming is what is missing, not PS5 control");
+        xcard.captureControl = true; xcard.controlState = "starting";
+        check(waitingFor(xcard) == Waiting::CaptureXbox, "... also while PS5 control tries to start for it");
+        xcard.controlState = "connected";
+        check(waitingFor(xcard) == Waiting::Ready, "a PS5 that PS5 control really reached still takes them (the console chosen wrongly)");
+        Sources xstream; xstream.playing = true; xstream.xboxStream = true; xstream.xboxStreamPad = true; xstream.consoleXbox = true;
+        check(waitingFor(xstream) == Waiting::Ready, "an Xbox stream with an Xbox chosen takes them");
         Sources pc; pc.playing = true; pc.pcStream = true;
         check(waitingFor(pc) == Waiting::PcStream, "PC streaming has the real keyboard and mouse");
         bool named = true;

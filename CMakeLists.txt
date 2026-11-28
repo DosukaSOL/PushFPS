@@ -1223,6 +1223,11 @@ target_include_directories(veyra_push_psn_sign_in_tests PRIVATE ${CMAKE_CURRENT_
 add_executable(veyra_push_kbm_tests tests/unit/PushKbmTests.cpp)
 target_compile_features(veyra_push_kbm_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_kbm_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# PushFPS 4.5.9: when the Xbox stream's controller timer stops (remoteplay/PushStreamPad.h), with the
+# bridge's timing simulated and the keys turned into the Xbox report; pure, also builds with g++.
+add_executable(veyra_push_stream_pad_tests tests/unit/PushStreamPadTests.cpp)
+target_compile_features(veyra_push_stream_pad_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_stream_pad_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # PushFPS: how long a PS5 reconnect waits (remoteplay/PushRetryWait.h) and FFmpeg's lines in the log
 # (media/PushLogLimiter.h); both pure, also build with g++.
 add_executable(veyra_push_packet_stamps_tests tests/unit/PushPacketStampsTests.cpp)

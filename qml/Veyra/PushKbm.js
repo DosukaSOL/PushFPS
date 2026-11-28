@@ -122,6 +122,7 @@ function fixFor(waiting, paired) {
     case "capture-pin": return "capture"
     case "viewonly": return "ps5"
     case "xboxpad": return "xbox"
+    case "capture-xbox": return "xbox"
     }
     return ""
 }

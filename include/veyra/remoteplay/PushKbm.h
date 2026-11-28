@@ -269,6 +269,7 @@ enum class Waiting : std::uint8_t {
     ViewOnly,         // a PS5 stream in view-only mode: the PC's input is off
     XboxNoPad,        // an Xbox stream with its controller switched off
     CaptureOff,       // a capture card without "Control the PS5 through Remote Play"
+    CaptureXbox,      // a capture card with an Xbox behind it (quick setup's console): only Xbox streaming takes keys (4.5.9)
     CapturePair,      // ... switched on, and no PS5 is paired
     CaptureStarting,  // ... connecting (or coming back)
     CapturePin,       // ... the PS5 asks for its sign-in PIN
@@ -278,7 +279,7 @@ enum class Waiting : std::uint8_t {
 };
 constexpr std::array<std::string_view, std::size_t(Waiting::Count)> kWaitingIds{
     "", "nosource", "source", "pc", "viewonly", "xboxpad",
-    "capture-off", "capture-pair", "capture-starting", "capture-pin", "capture-failed", "connecting"};
+    "capture-off", "capture-xbox", "capture-pair", "capture-starting", "capture-pin", "capture-failed", "connecting"};
 struct Sources {
     bool playing = false;           // a picture plays
     bool ps5Stream = false;         // a PS5 Remote Play stream (opening or running)
@@ -288,12 +289,16 @@ struct Sources {
     bool pcStream = false;
     bool captureCard = false;       // a capture card is the picture
     bool captureControl = false;    // "Control the PS5 through Remote Play" is switched on
+    bool consoleXbox = false;       // quick setup's console is an Xbox (4.5.9)
     std::string_view controlState;  // its state: off, nopair, starting, recovering, connected, failed, pin
 };
 inline Waiting waitingFor(const Sources& s) {
     if (s.ps5Stream) return !s.ps5StreamPad ? Waiting::ViewOnly : s.ps5StreamRunning ? Waiting::Ready : Waiting::Connecting;
     if (s.xboxStream) return s.xboxStreamPad ? Waiting::Ready : Waiting::XboxNoPad;
     if (s.captureCard) {
+        // An Xbox on a capture card: keys cannot reach it this way, only through Xbox streaming. A PS5
+        // controlled through Remote Play all the same (the console chosen wrongly) still takes them.
+        if (s.consoleXbox && !(s.captureControl && s.controlState == "connected")) return Waiting::CaptureXbox;
         if (!s.captureControl) return Waiting::CaptureOff;
         if (s.controlState == "connected") return Waiting::Ready;
         if (s.controlState == "nopair") return Waiting::CapturePair;

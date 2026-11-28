@@ -50,6 +50,7 @@ t.same([K.status({}, false), K.status({ captured: true }, true), K.status({ avai
 t.same([K.fixFor('capture-off', true), K.fixFor('capture-off', false), K.fixFor('capture-pair', true),
         K.fixFor('capture-failed', true), K.fixFor('capture-pin', true), K.fixFor('viewonly', true), K.fixFor('xboxpad', false)],
        ['control-on', 'pair', 'pair', 'reconnect', 'capture', 'ps5', 'xbox'], 'each missing step has its button')
+t.same(K.fixFor('capture-xbox', true), 'xbox', 'an Xbox on a capture card: Xbox streaming opens (4.5.9)')
 t.same([K.fixFor('', true), K.fixFor('nosource', true), K.fixFor('source', true), K.fixFor('pc', true),
         K.fixFor('capture-starting', true), K.fixFor('connecting', true), K.fixFor(undefined, true)],
        ['', '', '', '', '', '', ''], 'nothing to press where waiting is all there is to do')
