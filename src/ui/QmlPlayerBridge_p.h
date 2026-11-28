@@ -1150,6 +1150,7 @@ struct QmlPlayerBridge::Impl {
 #endif
 #ifdef VEYRA_ENABLE_XBOX
     QTimer* xboxTimer = nullptr;
+    uint64_t xboxPadSession = 0;   // PushFPS 4.5.9: the session the controller timer was started for
     bool xboxWasActive = false;
     int xboxStatsTicks = 0;
     std::unique_ptr<ui::XboxModel> xbox;   // last: joins its worker first

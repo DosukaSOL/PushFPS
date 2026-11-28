@@ -140,6 +140,7 @@ void QmlPlayerBridge::tickKbm() {
     src.pcStream = s.moonlightActive;
     src.captureCard = captureCardLive();
     src.captureControl = i.prefBool("ps5CaptureControl", false);
+    src.consoleXbox = i.prefs.value(QStringLiteral("pushConsole")).toString() == QLatin1String("xbox");
     const std::string controlState = i.ps5ControlState.value(QStringLiteral("state")).toString().toStdString();
     src.controlState = controlState;
     kbm::Waiting waiting = target != T::None ? kbm::Waiting::Ready : kbm::waitingFor(src);
@@ -169,6 +170,7 @@ QString QmlPlayerBridge::kbmWaitingText() const {
     case W::ViewOnly: return tr("这个 PS5 串流是“仅观看”，电脑的输入已关闭：关掉“仅观看”后重新连接");
     case W::XboxNoPad: return tr("这个 Xbox 串流没有打开手柄：在 Xbox 窗口打开“手柄”后重新连接");
     case W::CaptureOff: return tr("采集卡只把画面和声音传进来，按键要经 PS5 远程游玩发给主机：打开“用远程游玩控制 PS5”");
+    case W::CaptureXbox: return tr("鼠标和键盘无法经采集卡发给 Xbox：用「Xbox 串流」连接这台 Xbox，就能用鼠标和键盘");
     case W::CapturePair: return tr("先配对 PS5：在「PS5 串流」里配对一次，采集卡就能经远程游玩控制 PS5");
     case W::CaptureStarting: return tr("正在连接 PS5 手柄控制，连上后就能用鼠标和键盘");
     case W::CapturePin: return tr("PS5 要求输入登录 PIN：在采集卡面板「PS5 手柄控制」里填写");

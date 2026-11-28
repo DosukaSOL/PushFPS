@@ -81943,6 +81943,24 @@
    "ru": "Теперь мышь и клавиатура у консоли · нажмите %1 или Alt+Tab, чтобы освободить"
   },
   {
+   "zh": "鼠标和键盘无法经采集卡发给 Xbox：用「Xbox 串流」连接这台 Xbox，就能用鼠标和键盘",
+   "src": "src/ui/bridge/PushKbm.cpp",
+   "zh-TW": "滑鼠和鍵盤無法經擷取卡傳給 Xbox：用「Xbox 串流」連接這台 Xbox，就能用滑鼠和鍵盤",
+   "en": "Mouse and keyboard cannot reach an Xbox through a capture card: connect this Xbox with Xbox streaming to use them",
+   "ja": "マウスとキーボードはキャプチャーボード経由では Xbox に送れません：「Xbox ストリーミング」でこの Xbox に接続すると使えます",
+   "ko": "마우스와 키보드는 캡처 카드를 통해 Xbox로 보낼 수 없습니다: ‘Xbox 스트리밍’으로 이 Xbox에 연결하면 사용할 수 있습니다",
+   "nl": "Muis en toetsenbord kunnen een Xbox niet via een capturekaart bereiken: verbind deze Xbox met Xbox-streaming om ze te gebruiken",
+   "de": "Maus und Tastatur erreichen eine Xbox nicht über eine Capture-Karte: Verbinde diese Xbox über Xbox-Streaming, um sie zu nutzen",
+   "es": "El ratón y el teclado no llegan a una Xbox a través de una capturadora: conecta esta Xbox con el streaming de Xbox para usarlos",
+   "fr": "La souris et le clavier ne peuvent pas atteindre une Xbox via une carte d'acquisition : connectez cette Xbox avec le streaming Xbox pour les utiliser",
+   "it": "Mouse e tastiera non raggiungono una Xbox tramite una scheda di acquisizione: collega questa Xbox con lo streaming Xbox per usarli",
+   "pt-BR": "Mouse e teclado não chegam a um Xbox por uma placa de captura: conecte este Xbox pelo streaming do Xbox para usá-los",
+   "tr": "Fare ve klavye bir Xbox'a yakalama kartı üzerinden ulaşamaz: bunları kullanmak için bu Xbox'a Xbox akışı ile bağlanın",
+   "ar": "لا يمكن أن تصل الفأرة ولوحة المفاتيح إلى Xbox عبر بطاقة الالتقاط: اتصل بجهاز Xbox هذا عبر بث Xbox لاستخدامهما",
+   "pl": "Mysz i klawiatura nie dotrą do Xboksa przez kartę przechwytującą: połącz się z tym Xboksem przez strumieniowanie Xbox, aby ich używać",
+   "ru": "Мышь и клавиатура не могут попасть на Xbox через карту захвата: подключитесь к этому Xbox через стриминг Xbox, чтобы ими пользоваться"
+  },
+  {
    "zh": "鼠标左键",
    "src": "src/ui/PushKbmCapture.cpp",
    "zh-TW": "滑鼠左鍵",

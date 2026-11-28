@@ -2448,6 +2448,27 @@
     }
    ],
    "needs_hardware": "a PC with the Discord app and a second Discord account to look at the profile"
+  },
+  {
+   "id": "F91",
+   "what": "An Xbox stream keeps its controller timer, and with it the controller and mouse and keyboard: the timer never judges the bridge's copy of the engine's state before that copy has caught up with the stream it was started for, and stops within one poll after the stream ends, fails or another source opens",
+   "guards": [
+    {
+     "file": "tests/unit/PushStreamPadTests.cpp",
+     "ci": "veyra_push_stream_pad_tests",
+     "contains": "now the controller runs when every stream starts"
+    },
+    {
+     "file": "tests/unit/PushStreamPadTests.cpp",
+     "ci": "veyra_push_stream_pad_tests",
+     "contains": "W pressed while playing reaches the console in every stream"
+    },
+    {
+     "file": "src/ui/bridge/RemotePlay.cpp",
+     "contains": "remoteplay::xboxPadStops("
+    }
+   ],
+   "needs_hardware": "an Xbox console and a Microsoft account, played through PushFPS's Xbox streaming"
   }
  ]
 }
