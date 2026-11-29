@@ -56,32 +56,85 @@ VGroup {
     // extra refresh), and on a G-SYNC/FreeSync screen smooth frame pacing with variable refresh
     // (no tearing, no skipped frames, almost no wait below the refresh rate). Frame generation,
     // AI enhancement, HUD lock and pacing repair stay as they are. Turning it off restores what
-    // was set before (preference pushLowestLatency: the saved values as JSON).
+    // was set before (preference pushLowestLatency: the saved values as JSON, with `on` while
+    // the switch is on).
+    // With frame generation off, display sync is Tearing instead: every captured frame is
+    // presented with DXGI_PRESENT_ALLOW_TEARING and never waits for a refresh or for the latency
+    // object (VideoPresenter paces only explicit Vsync). Measured on a 4K 165 Hz FreeSync screen
+    // with a 60 FPS capture (RX 9070 XT, clean install, PresentMon, 28 November 2026): Present to
+    // screen 3.9 ms p50 / 6.6 ms p95 with smooth pacing, 0.8 ms / 0.9 ms with tearing (Hardware
+    // Independent Flip in both). On a FreeSync / G-SYNC
+    // screen in full screen a tearing present inside the VRR range does not tear (Microsoft
+    // documents VRR through the tearing flag); on a fixed-refresh screen it can. With frame
+    // generation on it stays smooth frame pacing (generated frames need even spacing), and the
+    // sync follows frame generation being switched while this is on (fgSyncFollow below).
     readonly property bool vrrCapable: Number(veyra.vrrState || 0) >= 2
+    readonly property bool lowestLatencyWanted: {
+        try { return JSON.parse(String(veyra.preferences.pushLowestLatency || "{}")).on === true } catch (e) { return false }
+    }
+    readonly property bool lowestLatencySync: veyra.fgEnabled !== true
+        ? veyra.displaySync === 0
+        : (!quick.vrrCapable || (quick.smoothPacing && veyra.variableRefresh === true))
     readonly property bool lowestLatency: (veyra.nvidiaLowLatencyAvailable === true ? Number(veyra.nvidiaLowLatency || 0) > 0 : veyra.fgLowQueue === true)
         && veyra.preferences.pushAutoFullscreen === true
-        && (!quick.vrrCapable || (quick.smoothPacing && veyra.variableRefresh === true))
+        && quick.lowestLatencySync
+    function savedLowestLatency() {
+        let saved = null
+        try { saved = JSON.parse(String(veyra.preferences.pushLowestLatency || "")) } catch (e) { saved = null }
+        return saved && typeof saved === "object" ? saved : null
+    }
+    // The display sync lowest latency asks for with frame generation as it is now.
+    function applyLowestLatencySync() {
+        if (veyra.fgEnabled !== true) {
+            veyra.displaySync = 0
+        } else if (quick.vrrCapable) {
+            quick.setSmoothPacing(true)
+        } else {
+            // Frame generation on, no variable refresh: the sync that was set before (it was
+            // left alone before 4.6 too, so nothing tears with generated frames).
+            const saved = quick.savedLowestLatency()
+            if (saved && typeof saved.display === "number" && typeof saved.rate === "number") {
+                veyra.displaySync = saved.display
+                veyra.variableRefresh = saved.vrr === true
+                veyra.outputRateMode = saved.rate
+            }
+        }
+    }
+    Connections {
+        target: veyra
+        function onFgEnabledChanged() {
+            if (!quick.lowestLatencyWanted) return
+            // Without VRR, frame generation on asks for no sync of its own, so only the tearing
+            // this switch set is put back.
+            if (veyra.fgEnabled === true && !quick.vrrCapable && veyra.displaySync !== 0) return
+            if (veyra.fgEnabled !== true && veyra.displaySync === 0) return
+            quick.applyLowestLatencySync()
+            veyra.logUi("push-latency", "lowest latency follows frame generation fg=" + (veyra.fgEnabled === true) + " displaySync=" + veyra.displaySync)
+        }
+    }
     function setLowestLatency(on) {
         const nvidia = veyra.nvidiaLowLatencyAvailable === true
         if (on) {
             veyra.setPreference("pushLowestLatency", JSON.stringify({
+                on: true,
                 nvidia: Number(veyra.nvidiaLowLatency || 0), queue: veyra.fgLowQueue === true,
                 fullscreen: veyra.preferences.pushAutoFullscreen === true, display: veyra.displaySync,
                 vrr: veyra.variableRefresh === true, rate: veyra.outputRateMode }))
             if (nvidia) veyra.nvidiaLowLatency = 1
             else veyra.fgLowQueue = true
             veyra.setPreference("pushAutoFullscreen", true)
-            if (quick.vrrCapable) quick.setSmoothPacing(true)
+            quick.applyLowestLatencySync()
             // Full screen on connect only acts at the next connection; with a picture playing the
             // window goes full screen now (Main.qml leaves it alone when it already is), or the
             // switch seems to do nothing (a report after 4.5.0).
             if (veyra.running === true) veyra.navigate("fullscreen")
-            veyra.logUi("push-latency", "lowest latency on nvidia=" + nvidia + " vrr=" + quick.vrrCapable + " playing=" + (veyra.running === true))
+            veyra.logUi("push-latency", "lowest latency on nvidia=" + nvidia + " vrr=" + quick.vrrCapable + " fg=" + (veyra.fgEnabled === true) + " displaySync=" + veyra.displaySync + " playing=" + (veyra.running === true))
             return
         }
-        let saved = null
-        try { saved = JSON.parse(String(veyra.preferences.pushLowestLatency || "")) } catch (e) { saved = null }
-        if (!saved || typeof saved !== "object") saved = { nvidia: 0, queue: false, fullscreen: false }
+        let saved = quick.savedLowestLatency()
+        if (!saved) saved = { nvidia: 0, queue: false, fullscreen: false }
+        saved.on = false
+        veyra.setPreference("pushLowestLatency", JSON.stringify(saved))
         if (nvidia) veyra.nvidiaLowLatency = Number(saved.nvidia || 0) > 0 ? 1 : 0
         else veyra.fgLowQueue = saved.queue === true
         veyra.setPreference("pushAutoFullscreen", saved.fullscreen === true)
@@ -99,6 +152,9 @@ VGroup {
         const tip = capture > 0 && capture < 100 && (quick.consoleId === "ps5" || quick.consoleId === "ps5pro" || quick.consoleId === "xbox")
                   ? qsTr("主机输出 120 Hz 时每帧还能早约 8 毫秒到达。") : ""
         if (!quick.lowestLatency) return qsTr("一键减少等待：画质、补帧和 AI 增强都不变")
+        if (veyra.fgEnabled !== true)
+            return now + (quick.vrrCapable ? qsTr("单帧队列和全屏已开启；补帧关闭时每帧一到就显示，不等屏幕刷新，可变刷新范围内不撕裂。")
+                                           : qsTr("单帧队列和全屏已开启；补帧关闭时每帧一到就显示，不等屏幕刷新，画面可能撕裂。")) + tip
         return now + (quick.vrrCapable ? qsTr("单帧队列、全屏、可变刷新已开启。") : qsTr("单帧队列和全屏已开启；屏幕不支持可变刷新，帧同步保持不变以免画面撕裂。")) + tip
     }
     objectName: "pushfps-quick-setup"
