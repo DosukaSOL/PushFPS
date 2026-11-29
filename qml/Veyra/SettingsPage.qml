@@ -609,6 +609,17 @@ VPage {
                                 onToggled: checked => veyra.setPreference("pushSharpScaling", checked)
                             }
                         }
+                        // PushFPS: the measurement clock drawn into the picture (engine/PushMeasureClock.h).
+                        VRow {
+                            objectName: "set-measure-clock-row"
+                            label: qsTr("测量时钟")
+                            hint: qsTr("在画面里画出毫秒时钟（测试信号时钟的左侧），用手机慢动作拍下即可量出全屏的实际延迟；平时请保持关闭")
+                            VSwitch {
+                                objectName: "set-measure-clock"
+                                checked: veyra.preferences.pushMeasureClock === true
+                                onToggled: checked => veyra.setPreference("pushMeasureClock", checked)
+                            }
+                        }
                     }
                     VH3 { text: qsTr("HDR"); Layout.topMargin: 6 }
                     VGroup {

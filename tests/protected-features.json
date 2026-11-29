@@ -2469,6 +2469,31 @@
     }
    ],
    "needs_hardware": "an Xbox console and a Microsoft account, played through PushFPS's Xbox streaming"
+  },
+  {
+   "id": "F92",
+   "what": "The measurement clock (engine/PushMeasureClock.h, off unless switched on): PushFPS draws a 7-digit millisecond clock into its own frame, left of a test generator's clock on the same rows, so a phone video measures full-screen delay without a window on top; the digits read back with the phone reader's seven-segment rule",
+   "guards": [
+    {
+     "file": "tests/unit/PushMeasureClockTests.cpp",
+     "ci": "veyra_push_measure_clock_tests",
+     "contains": "digits read back at"
+    },
+    {
+     "file": "tests/unit/PushMeasureClockTests.cpp",
+     "ci": "veyra_push_measure_clock_tests",
+     "contains": "left of the captured clock, not touching it"
+    },
+    {
+     "file": "src/engine/VideoPresenter.cpp",
+     "contains": "if(pushMeasureClock()&&rc.right>0&&rc.bottom>0)drawMeasureClock("
+    },
+    {
+     "file": "src/ui/bridge/Preferences.cpp",
+     "contains": "engine::setPushMeasureClock(impl_->prefBool(\"pushMeasureClock\", false))"
+    }
+   ],
+   "needs_hardware": "a capture card fed by lowlat-probe gen, and a phone filming at 240 fps"
   }
  ]
 }

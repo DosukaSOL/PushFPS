@@ -5,6 +5,7 @@
 #include "veyra/engine/PushAmbient.h"
 #include "veyra/engine/PushCompareLine.h"
 #include "veyra/engine/PushPresentScaling.h"
+#include "veyra/engine/PushMeasureClock.h"
 #include "veyra/Brand.h"
 
 #include <QJsonDocument>
@@ -346,6 +347,8 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
                                    "pushSharpScaling",
                                    // PushFPS 4.2.1: the split comparison with its sides swapped (engine/PushCompareLine.h).
                                    "pushCompareSwap",
+                                   // PushFPS: the measurement clock drawn into the frame (engine/PushMeasureClock.h), off unless switched on.
+                                   "pushMeasureClock",
                                    // PushFPS local control (ui/PushControl.h): off unless switched on.
                                    "pushControl",
                                    // PushFPS Discord status (ui/PushDiscordPresence.h): off unless switched on; the game
@@ -749,6 +752,8 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
         engine::setPushSharpScaling(impl_->prefBool("pushSharpScaling", true));   // on unless switched off; read at every frame
     else if (key == QLatin1String("pushCompareSwap"))
         engine::setPushCompareSwapped(impl_->prefBool("pushCompareSwap", false));   // off unless switched on; read at every frame
+    else if (key == QLatin1String("pushMeasureClock"))
+        engine::setPushMeasureClock(impl_->prefBool("pushMeasureClock", false));   // off unless switched on; read at every frame
     else if (key == QLatin1String("pushHudStill")) {
         // The still rule (pipeline/PushHudStill.h): off unless switched on (since 4.0.1), and off for a run
         // started with --safe-mode. Read when the graph is described; while frame generation plays, the engine is asked
