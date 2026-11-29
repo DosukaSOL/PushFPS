@@ -569,6 +569,18 @@ struct QmlPlayerBridge::Impl {
     QString ps5ControlNoticed;               // state the last notice was shown for
     int ps5ControlTicks = 0;
     bool ps5ControlNoPair = false;           // switched on without a pairing; cleared once pairings exist
+    // PushFPS: the Discord status (bridge/PushDiscord.cpp). The connection exists while the switch is on;
+    // discordState is what pushDiscord() answers. The picture's start time is kept per source, and the game
+    // profile's name is read again only when pushProfiles or pushConsole changes.
+    std::unique_ptr<ui::PushDiscordClient> discord;
+    QVariantMap discordState;
+    std::chrono::steady_clock::time_point discordTickAt{};
+    uint64_t discordSession = 0;
+    int64_t discordStart = 0;
+    QString discordProfilesRead, discordConsoleRead;
+    std::string discordGame;
+    // (Outside the Remote Play block: the Discord status works with any source, and a build without
+    // Remote Play did not compile while these stood inside it.)
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     remoteplay::ControllerInput controller;
     // One SDL pad reader shared by PS5 stream, PS5 手柄控制, PC and Xbox streaming.
@@ -588,16 +600,6 @@ struct QmlPlayerBridge::Impl {
     remoteplay::kbm::Waiting kbmWaiting = remoteplay::kbm::Waiting::NoSource;
     KbmTarget kbmReadyNoticed = KbmTarget::None;
     std::chrono::steady_clock::time_point kbmWaitNoticeAt{};
-    // PushFPS: the Discord status (bridge/PushDiscord.cpp). The connection exists while the switch is on;
-    // discordState is what pushDiscord() answers. The picture's start time is kept per source, and the game
-    // profile's name is read again only when pushProfiles or pushConsole changes.
-    std::unique_ptr<ui::PushDiscordClient> discord;
-    QVariantMap discordState;
-    std::chrono::steady_clock::time_point discordTickAt{};
-    uint64_t discordSession = 0;
-    int64_t discordStart = 0;
-    QString discordProfilesRead, discordConsoleRead;
-    std::string discordGame;
     // A controller poll with the keyboard and mouse added when they serve this session.
     remoteplay::ControllerState kbmMix(const remoteplay::ControllerState& pad, KbmTarget from) {
         kbmPad = pad;
