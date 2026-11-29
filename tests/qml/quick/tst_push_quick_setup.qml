@@ -1438,6 +1438,12 @@ Item {
             compare(veyra.displaySync, 0, "frame generation off: tearing, no wait for a refresh")
             verify(quick.lowestLatency && sw.checked)
             verify(quick.lowestLatencyWanted)
+            // FreeSync supported but switched off (level 2): the hint says the picture can tear;
+            // switched on (level 3) it says nothing tears inside the VRR range.
+            verify(quick.lowestLatencyHint.indexOf("画面可能撕裂") >= 0, quick.lowestLatencyHint)
+            veyra.vrrState = 3
+            verify(quick.lowestLatencyHint.indexOf("可变刷新范围内不撕裂") >= 0, quick.lowestLatencyHint)
+            veyra.vrrState = 2
             // Frame generation switched on while it is on: smooth frame pacing with VRR.
             veyra.fgMultiplier = 2
             compare(veyra.displaySync, 1); compare(veyra.variableRefresh, true); compare(veyra.outputRateMode, 1)

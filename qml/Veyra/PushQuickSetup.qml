@@ -60,10 +60,11 @@ VGroup {
     // the switch is on).
     // With frame generation off, display sync is Tearing instead: every captured frame is
     // presented with DXGI_PRESENT_ALLOW_TEARING and never waits for a refresh or for the latency
-    // object (VideoPresenter paces only explicit Vsync). Measured on a 4K 165 Hz FreeSync screen
-    // with a 60 FPS capture (RX 9070 XT, clean install, PresentMon, 28 November 2026): Present to
-    // screen 3.9 ms p50 / 6.6 ms p95 with smooth pacing, 0.8 ms / 0.9 ms with tearing (Hardware
-    // Independent Flip in both). On a FreeSync / G-SYNC
+    // object (VideoPresenter paces only explicit Vsync). Measured on a 4K 165 Hz screen whose
+    // FreeSync is switched off (vrrState 2) with a 60 FPS capture (RX 9070 XT, clean install,
+    // PresentMon, 28 November 2026): Present to screen 3.9 ms p50 / 6.6 ms p95 with smooth pacing
+    // (V-Sync at the fixed refresh), 0.8 ms / 0.9 ms with tearing (Independent Flip in both). On a
+    // FreeSync / G-SYNC
     // screen in full screen a tearing present inside the VRR range does not tear (Microsoft
     // documents VRR through the tearing flag); on a fixed-refresh screen it can. With frame
     // generation on it stays smooth frame pacing (generated frames need even spacing), and the
@@ -153,7 +154,9 @@ VGroup {
                   ? qsTr("主机输出 120 Hz 时每帧还能早约 8 毫秒到达。") : ""
         if (!quick.lowestLatency) return qsTr("一键减少等待：画质、补帧和 AI 增强都不变")
         if (veyra.fgEnabled !== true)
-            return now + (quick.vrrCapable ? qsTr("单帧队列和全屏已开启；补帧关闭时每帧一到就显示，不等屏幕刷新，可变刷新范围内不撕裂。")
+            // Level 3 or more: VRR can run (FreeSync / G-SYNC switched on); level 2 is a screen
+            // that supports it with it switched off, where a tearing present does tear.
+            return now + (Number(veyra.vrrState || 0) >= 3 ? qsTr("单帧队列和全屏已开启；补帧关闭时每帧一到就显示，不等屏幕刷新，可变刷新范围内不撕裂。")
                                            : qsTr("单帧队列和全屏已开启；补帧关闭时每帧一到就显示，不等屏幕刷新，画面可能撕裂。")) + tip
         return now + (quick.vrrCapable ? qsTr("单帧队列、全屏、可变刷新已开启。") : qsTr("单帧队列和全屏已开启；屏幕不支持可变刷新，帧同步保持不变以免画面撕裂。")) + tip
     }
