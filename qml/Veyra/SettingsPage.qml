@@ -2037,7 +2037,9 @@ VPage {
                                     primary: !(veyra.pushNative && veyra.pushNative.installed)
                                     enabled: !!veyra.pushNative && veyra.pushNative.packageAvailable && !veyra.pushNative.packageBusy
                                     text: veyra.pushNative && veyra.pushNative.packageBusy ? qsTr("请稍候…")
-                                          : veyra.pushNative && veyra.pushNative.installed ? qsTr("更新") : qsTr("下载并安装")
+                                          : veyra.pushNative && veyra.pushNative.installed
+                                            ? (veyra.pushNative.version === veyra.pushNative.pinnedVersion ? qsTr("修复") : qsTr("更新"))
+                                            : qsTr("下载并安装")
                                     onClicked: veyra.pushNative.installPackage()
                                 }
                                 VButton {

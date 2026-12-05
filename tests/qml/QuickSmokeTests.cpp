@@ -530,7 +530,10 @@ QtObject {
         function checkGame(exe) { calls = calls.concat([["check", exe]]) }
         function install(exe, keepOther, playsOffline) { calls = calls.concat([["install", exe, keepOther, playsOffline]]) }
         function remove(exe) { calls = calls.concat([["remove", exe]]) }
-        function settings(exe) { return ({FrameGeneration: 1, Pacing: 0, HoldStillPixels: 1, NativeHDR: 0, PaperWhite: 200, PeakBrightness: 0, Highlights: 0.5, Sharpen: 0, Saturation: 1, FPSLimit: 0, PerformanceOverlay: 0, StartupNotice: 1, Enabled: 1}) }
+        function settings(exe) {
+            const own = exe.indexOf("mine.exe") >= 0;   // the installed game of tst_push_native has settings of its own
+            return ({FrameGeneration: own ? 3 : 1, Pacing: 0, HoldStillPixels: 1, NativeHDR: own ? 1 : 0, PaperWhite: own ? 240 : 200, PeakBrightness: 0, Highlights: 0.5, Sharpen: 0, Saturation: 1, FPSLimit: 0, PerformanceOverlay: 0, StartupNotice: 1, Enabled: 1})
+        }
         function setSetting(exe, key, value) { calls = calls.concat([["set", exe, key, value]]) }
         function openApp() { calls = calls.concat([["openApp"]]) }
         function openFolder(exe) { calls = calls.concat([["openFolder", exe]]) }
