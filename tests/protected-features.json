@@ -2701,6 +2701,39 @@
     }
    ],
    "needs_hardware": "Windows with a window whose capture item is refused on a multithreaded apartment"
+  },
+  {
+   "id": "F105",
+   "what": "Native mode (4.7): PushFPS Native's files are read and written as PushFPS Native does (one shared list of games, each game's settings, keys PushFPS does not know kept), a game with an anti-cheat or Steam's VAC can never be installed into from the page, online play needs the player's word to play offline, and the package is pinned by SHA-256",
+   "guards": [
+    {
+     "file": "tests/unit/PushNativeFilesTests.cpp",
+     "ci": "veyra_push_native_files_tests",
+     "contains": "keys PushFPS does not know are kept"
+    },
+    {
+     "file": "tests/unit/PushNativeFilesTests.cpp",
+     "ci": "veyra_push_native_files_tests",
+     "contains": "a path with a line break is never written"
+    },
+    {
+     "file": "tests/qml/quick/tst_push_native.qml",
+     "contains": "function test_a_game_with_valve_anti_cheat_is_never_installed()"
+    },
+    {
+     "file": "tests/qml/quick/tst_push_native.qml",
+     "contains": "function test_online_play_needs_the_word_to_play_offline()"
+    },
+    {
+     "file": "packaging/Install-PushFPS.ps1",
+     "contains": "if ((Get-FileSha256 $nativeZip) -ine $NativeSha256) {"
+    },
+    {
+     "file": "src/ui/PushNativeMode.cpp",
+     "contains": "--check"
+    }
+   ],
+   "needs_hardware": "a Windows PC with PushFPS installed by its installer, a real single-player game and a Steam library"
   }
  ]
 }

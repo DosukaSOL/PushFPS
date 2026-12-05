@@ -110,6 +110,7 @@ class QProcess;
 #ifdef VEYRA_ENABLE_XBOX
 #include "veyra/ui/XboxModel.h"
 #endif
+#include "veyra/ui/PushNativeMode.h"
 #ifdef VEYRA_ENABLE_MOONLIGHT
 #include "veyra/ui/MoonlightInputCapture.h"
 #include "veyra/ui/MoonlightModel.h"
@@ -1155,6 +1156,7 @@ struct QmlPlayerBridge::Impl {
     std::unique_ptr<ui::MoonlightInputCapture> moonlightCapture;
     std::unique_ptr<ui::MoonlightModel> moonlight;
 #endif
+    std::unique_ptr<ui::PushNativeMode> nativeMode;   // PushFPS 4.7: Native mode (bridge/PushNative.cpp)
 #ifdef VEYRA_ENABLE_XBOX
     QTimer* xboxTimer = nullptr;
     uint64_t xboxPadSession = 0;   // PushFPS 4.5.9: the session the controller timer was started for
