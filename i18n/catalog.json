@@ -25148,6 +25148,24 @@
    "ru": "Работает на каждом пикселе картинки: самый острый, самый тяжелый на видеокарте"
   },
   {
+   "zh": "在画面里画出毫秒时钟（测试信号时钟的左侧），用手机慢动作拍下即可量出全屏的实际延迟；平时请保持关闭",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "在畫面裡畫出毫秒時鐘（測試訊號時鐘的左側），用手機慢動作拍下即可量出全螢幕的實際延遲；平時請保持關閉",
+   "en": "Draws a millisecond clock into the picture (left of a test signal's clock), so a slow-motion phone video measures the real delay in full screen; keep it off otherwise",
+   "ja": "画面内にミリ秒クロックを描きます（テスト信号のクロックの左）。スマートフォンのスローモーションで撮れば、フルスクリーンでの実際の遅延を測れます。普段はオフにしてください",
+   "ko": "화면 안에 밀리초 시계를 그립니다(테스트 신호 시계의 왼쪽). 휴대폰 슬로 모션으로 찍으면 전체 화면에서의 실제 지연을 잴 수 있습니다. 평소에는 꺼 두세요",
+   "nl": "Tekent een milliseconden-klok in het beeld (links van de klok van een testsignaal), zodat een slow-motionvideo met een telefoon de echte vertraging in volledig scherm meet; laat hem verder uit",
+   "de": "Zeichnet eine Millisekunden-Uhr ins Bild (links neben der Uhr eines Testsignals), damit ein Zeitlupenvideo mit dem Handy die echte Verzögerung im Vollbild misst; sonst ausgeschaltet lassen",
+   "es": "Dibuja un reloj de milisegundos en la imagen (a la izquierda del reloj de una señal de prueba), para que un vídeo a cámara lenta con el móvil mida el retraso real a pantalla completa; déjalo apagado en otro caso",
+   "fr": "Dessine une horloge en millisecondes dans l'image (à gauche de l'horloge d'un signal de test), pour qu'une vidéo au ralenti prise au téléphone mesure le délai réel en plein écran ; laissez-la éteinte sinon",
+   "it": "Disegna un orologio in millisecondi nell'immagine (a sinistra dell'orologio di un segnale di prova), così un video al rallentatore col telefono misura il ritardo reale a schermo intero; altrimenti lascialo spento",
+   "pt-BR": "Desenha um relógio de milissegundos na imagem (à esquerda do relógio de um sinal de teste), para que um vídeo em câmera lenta no celular meça o atraso real em tela cheia; deixe desligado fora disso",
+   "tr": "Görüntüye milisaniye saati çizer (bir test sinyalinin saatinin solunda); telefonla çekilen ağır çekim video tam ekrandaki gerçek gecikmeyi ölçer. Bunun dışında kapalı tutun",
+   "ar": "يرسم ساعة بالميلي ثانية داخل الصورة (يسار ساعة إشارة الاختبار)، ليقيس فيديو بطيء بالهاتف التأخير الفعلي في ملء الشاشة؛ أبقِها مطفأة في غير ذلك",
+   "pl": "Rysuje w obrazie zegar milisekundowy (na lewo od zegara sygnału testowego), aby film w zwolnionym tempie nagrany telefonem zmierzył rzeczywiste opóźnienie na pełnym ekranie; poza tym zostaw wyłączony",
+   "ru": "Рисует в изображении часы с миллисекундами (слева от часов тестового сигнала), чтобы замедленное видео с телефона показало реальную задержку в полноэкранном режиме; в остальное время держите выключенными"
+  },
+  {
    "zh": "在直播软件的视频采集设备中选择 PushFPS Virtual Camera；输出处理后的完整画面，不需要全屏",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "在直播軟體的視訊擷取裝置中選擇 PushFPS Virtual Camera；輸出處理後的完整畫面，無需全螢幕",
@@ -55479,6 +55497,24 @@
    "ar": "قياس التأخير الكلي",
    "pl": "Zmierz całkowite opóźnienie",
    "ru": "Измерить общую задержку"
+  },
+  {
+   "zh": "测量时钟",
+   "src": "qml/SettingsPage.qml",
+   "zh-TW": "測量時鐘",
+   "en": "Measurement clock",
+   "ja": "計測クロック",
+   "ko": "측정 시계",
+   "nl": "Meetklok",
+   "de": "Messuhr",
+   "es": "Reloj de medición",
+   "fr": "Horloge de mesure",
+   "it": "Orologio di misura",
+   "pt-BR": "Relógio de medição",
+   "tr": "Ölçüm saati",
+   "ar": "ساعة القياس",
+   "pl": "Zegar pomiarowy",
+   "ru": "Измерительные часы"
   },
   {
    "zh": "浏览器或播放器里的视频声音",
