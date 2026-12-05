@@ -328,7 +328,13 @@ jobs:
             @{ name = 'R-appearance'; size = '1440x900'; args = @('--page', 'home', '--dialog', 'appearance', '--lang', 'en', '--pref', 'pushQuickFolded=fg,picture,hud') },
             @{ name = 'R-legacy'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en', '--pref', 'pushDesign=legacy', '--pref', 'pushSunset=false') },
             @{ name = 'R-sides-folded'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en', '--pref', 'pushSideCollapsed=true', '--pref', 'pushNavCollapsed=true') },
-            @{ name = 'R-pro-folded'; size = '1440x900'; args = @('--page', 'pro', '--lang', 'en', '--pref', 'pushProFolded=quality,fg,audio') }
+            @{ name = 'R-pro-folded'; size = '1440x900'; args = @('--page', 'pro', '--lang', 'en', '--pref', 'pushProFolded=quality,fg,audio') },
+            # The 4.6 video (scratch branch video/v46, never merged).
+            @{ name = 'V-00-warmup'; size = '1600x900'; args = @('--page', 'home', '--lang', 'en') },
+            @{ name = 'V-01-padremap'; size = '1600x900'; args = @('--page', 'home', '--dialog', 'padremap', '--lang', 'en', '--pref', ('pushPadRemap=' + '{"on":true,"map":{"cross":"circle","circle":"cross","triangle":"r2","create":"none"}}'.Replace('"', '\"'))) },
+            @{ name = 'V-02-padremap-list'; size = '1600x900'; args = @('--page', 'home', '--dialog', 'padremap', '--lang', 'en', '--scroll-to', 'pushfps-padremap-row-triangle', '--pref', ('pushPadRemap=' + '{"on":true,"map":{"cross":"circle","circle":"cross","triangle":"r2","create":"none"}}'.Replace('"', '\"'))) },
+            @{ name = 'V-03-home-padremap'; size = '1600x900'; args = @('--page', 'home', '--lang', 'en', '--scroll-to', 'pushfps-padremap-row', '--pref', ('pushPadRemap=' + '{"on":true,"map":{"cross":"circle","circle":"cross","triangle":"r2","create":"none"}}'.Replace('"', '\"')), '--pref', ('pushKbm=' + '{"on":true,"preset":"gta6"}'.Replace('"', '\"'))) },
+            @{ name = 'V-04-padremap-xbox'; size = '1600x900'; args = @('--page', 'home', '--dialog', 'padremap', '--lang', 'en', '--scroll-to', 'pushfps-padremap-row-triangle', '--pref', 'pushConsole=xbox', '--pref', ('pushPadRemap=' + '{"on":true,"map":{"cross":"circle","circle":"cross","triangle":"r2","create":"none"}}'.Replace('"', '\"'))) }
           )
           if ($env:ONLY) { $list = @($list | Where-Object { $_.name -match $env:ONLY }); Write-Host "Only: $($list.name -join ', ')" }
           foreach ($s in $list) {
