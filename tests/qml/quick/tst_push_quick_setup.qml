@@ -1428,6 +1428,48 @@ Item {
             veyra.preferences = ({ pushAudioTrimMs: 9000 }); compare(row.trim, 250)
         }
 
+        function test_lowest_latency_tears_with_frame_generation_off_and_follows_it() {
+            // An AMD card on a FreeSync screen, display sync Automatic, frame generation off.
+            veyra.nvidiaLowLatencyAvailable = false; veyra.fgLowQueue = false; veyra.vrrState = 2
+            veyra.displaySync = 2; veyra.variableRefresh = false; veyra.outputRateMode = 0
+            const sw = control("pushfps-lowest-latency")
+            sw.toggled(true)
+            compare(veyra.fgLowQueue, true)
+            compare(veyra.displaySync, 0, "frame generation off: tearing, no wait for a refresh")
+            verify(quick.lowestLatency && sw.checked)
+            verify(quick.lowestLatencyWanted)
+            // FreeSync supported but switched off (level 2): the hint says the picture can tear;
+            // switched on (level 3) it says nothing tears inside the VRR range.
+            verify(quick.lowestLatencyHint.indexOf("画面可能撕裂") >= 0, quick.lowestLatencyHint)
+            veyra.vrrState = 3
+            verify(quick.lowestLatencyHint.indexOf("可变刷新范围内不撕裂") >= 0, quick.lowestLatencyHint)
+            veyra.vrrState = 2
+            // Frame generation switched on while it is on: smooth frame pacing with VRR.
+            veyra.fgMultiplier = 2
+            compare(veyra.displaySync, 1); compare(veyra.variableRefresh, true); compare(veyra.outputRateMode, 1)
+            verify(quick.lowestLatency)
+            // And off again: tearing again.
+            veyra.fgEnabled = false
+            compare(veyra.displaySync, 0)
+            verify(quick.lowestLatency)
+            sw.toggled(false)
+            compare(veyra.displaySync, 2, "restored"); compare(veyra.variableRefresh, false); compare(veyra.outputRateMode, 0)
+            verify(!quick.lowestLatencyWanted)
+            // Off, frame generation no longer moves the sync.
+            veyra.fgMultiplier = 2
+            compare(veyra.displaySync, 2)
+            veyra.fgEnabled = false
+            // No variable refresh, frame generation switched on while it is on: the sync from before.
+            veyra.vrrState = 0
+            sw.toggled(true)
+            compare(veyra.displaySync, 0)
+            veyra.fgMultiplier = 2
+            compare(veyra.displaySync, 2, "no VRR with frame generation: sync from before, no tearing")
+            sw.toggled(false)
+            veyra.fgEnabled = false
+            veyra.vrrState = 0
+        }
+
         function test_lowest_latency_one_tap_keeps_quality_and_restores() {
             // A G-SYNC/FreeSync screen on an NVIDIA card, display sync Automatic before.
             veyra.nvidiaLowLatencyAvailable = true; veyra.nvidiaLowLatency = 0; veyra.vrrState = 4
