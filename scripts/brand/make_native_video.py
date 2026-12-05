@@ -145,12 +145,12 @@ def scene_site(canvas, t, b0, b1, name, title, sub, head):
     enter = out_cubic(at(t, beat(b0), beat(b0) + 0.35))
     a = enter * (1 - at(t, beat(b1) - 0.2, beat(b1)))
     heading(canvas, head, 92, enter, a)
-    framed(canvas, os.path.join(SITE, name), 960, 520, 1340, a, dy=(1 - enter) * 30)
+    framed(canvas, os.path.join(SITE, name), 960, 575, 1180, a, dy=(1 - enter) * 30)
     caption(canvas, t, beat(b0) + 0.3, beat(b1), title, sub)
 
 
 def scene_fg(canvas, t):
-    scene_site(canvas, t, 20, 28, "site-hero.png", "2X, 3X or 4X frame generation", "On NVIDIA, AMD and Intel: its own, nothing from a card maker",
+    scene_site(canvas, t, 20, 28, "site-hero.png", "2X, 3X or 4X frame generation", "Its own: any graphics card that runs Direct3D 11",
                [("Frame generation ", T1), ("for any card", LIME)])
 
 
@@ -168,7 +168,7 @@ def scene_app(canvas, t):
     enter = out_cubic(at(t, beat(b0), beat(b0) + 0.35))
     a = enter * (1 - at(t, beat(b1) - 0.2, beat(b1)))
     heading(canvas, [("The ", T1), ("PushFPS Native", LIME), (" app", T1)], 92, enter, a)
-    framed(canvas, os.path.join(V.SHOTS, "V-native-app.png"), 960, 520, 1180, a, dy=(1 - enter) * 30)
+    framed(canvas, os.path.join(V.SHOTS, "V-native-app.png"), 960, 575, 1180, a, dy=(1 - enter) * 30)
     caption(canvas, t, beat(b0) + 0.3, beat(40), "One file beside the game", "Add a game, install, play. Remove it any time")
     caption(canvas, t, beat(40), beat(b1), "Free and open source", "No account, nothing sent anywhere")
 
