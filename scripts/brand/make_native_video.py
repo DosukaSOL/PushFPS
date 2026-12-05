@@ -47,6 +47,26 @@ NATIVE_ONLINE = (234, 440, 1332, 88)  # V-native-online: Steam's record, the onl
 SETTINGS_ROW = (478, 125, 720, 101)   # V-settings-native: PushFPS Native in Components and licences
 
 
+# The home page's source panel ends with a line of credits; the film is about PushFPS Native (the credit is in the
+# release notes), so that line is covered with the panel's own colour, as in the 4.5 and 4.6 films.
+CREDIT_BOX = (230, 706, 470, 734)
+_plain_shot = V.shot
+
+
+@lru_cache(maxsize=None)
+def shot_without_credit_line(name):
+    im = _plain_shot(name)
+    if name != "V-home":
+        return im
+    im = im.copy()
+    fill = im.getpixel((CREDIT_BOX[0] + 4, CREDIT_BOX[1] - 6))
+    ImageDraw.Draw(im).rectangle(CREDIT_BOX, fill=fill)
+    return im
+
+
+V.shot = shot_without_credit_line
+
+
 @lru_cache(maxsize=None)
 def picture(path):
     return Image.open(path).convert("RGB")
