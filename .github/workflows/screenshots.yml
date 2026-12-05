@@ -334,13 +334,13 @@ jobs:
             # new design in English, 1440 x 900 as they always were. On the home page the three sections whose
             # rows read "Requires an NVIDIA RTX GPU" on this runner (it has no graphics card) are folded: that
             # line is the runner's, not what a reader's PC says.
-            @{ name = 'V-00-warmup'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en') },
-            @{ name = 'V-home'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en', '--pref', 'pushQuickFolded=fg,picture,hud') },
-            @{ name = 'V-native'; size = '1440x900'; args = @('--page', 'native', '--lang', 'en') },
-            @{ name = 'V-native-vac'; size = '1440x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'VacGame') },
-            @{ name = 'V-native-online'; size = '1440x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'OnlineToo') },
-            @{ name = 'V-native-new'; size = '1440x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'IroncladSkies') },
-            @{ name = 'V-settings-native'; size = '1440x900'; args = @('--page', 'set', '--tab', 'comp', '--lang', 'en') },
+            @{ name = 'V-00-warmup'; size = '1600x900'; args = @('--page', 'home', '--lang', 'en') },
+            @{ name = 'V-home'; size = '1600x900'; args = @('--page', 'home', '--lang', 'en', '--pref', 'pushQuickFolded=fg,picture,hud') },
+            @{ name = 'V-native'; size = '1600x900'; args = @('--page', 'native', '--lang', 'en') },
+            @{ name = 'V-native-vac'; size = '1600x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'VacGame') },
+            @{ name = 'V-native-online'; size = '1600x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'OnlineToo') },
+            @{ name = 'V-native-new'; size = '1600x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'IroncladSkies') },
+            @{ name = 'V-settings-native'; size = '1600x900'; args = @('--page', 'set', '--tab', 'comp', '--lang', 'en') },
             @{ name = 'V-native-app'; nativeApp = $true },
             @{ name = 'R-00-warmup'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en') },
             @{ name = 'R-home'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en', '--pref', 'pushQuickFolded=fg,picture,hud') },
