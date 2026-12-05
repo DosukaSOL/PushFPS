@@ -2010,6 +2010,53 @@ VPage {
                     visible: root.section === "comp"
                     onVisibleChanged: if (visible) { veyra.refreshComponentList(); root.anrState = veyra.pushAnrState() }
                     VH1 { text: qsTr("组件与许可") }
+                    // PushFPS 4.7: PushFPS Native, the optional package for PC games (Native mode). Installed by the copy
+                    // of the installer beside PushFPS.exe (ui/PushNativeMode.h); the page appears once it is there.
+                    VGroup {
+                        objectName: "set-native"
+                        VRow {
+                            objectName: "set-native-row"
+                            label: "PushFPS Native"
+                            hint: veyra.pushNative && veyra.pushNative.installed
+                                  ? qsTr("已安装。侧栏里的 Native 模式可以把它装进单人 PC 游戏并调整设置。")
+                                  : qsTr("PushFPS 家族的 PC 游戏版本：为单人 Direct3D 11 和 12 游戏提供补帧、HDR 和游戏内菜单，只用于没有反作弊的单人游戏。安装后侧栏会出现 Native 模式。约 1 MB，从它的 GitHub 发布页下载并校验 SHA-256。")
+                            VTag {
+                                objectName: "set-native-status"
+                                text: veyra.pushNative && veyra.pushNative.installed ? qsTr("已安装") : qsTr("未安装")
+                                kind: veyra.pushNative && veyra.pushNative.installed ? "ok" : ""
+                            }
+                        }
+                        VRow {
+                            label: veyra.pushNative && veyra.pushNative.installed ? qsTr("版本 %1").arg(veyra.pushNative.version) : qsTr("安装")
+                            hint: veyra.pushNative ? veyra.pushNative.message : ""
+                            hintColor: veyra.pushNative && veyra.pushNative.messageBad ? Theme.err : Theme.t3
+                            RowLayout {
+                                spacing: 6
+                                VButton {
+                                    objectName: "set-native-install"
+                                    primary: !(veyra.pushNative && veyra.pushNative.installed)
+                                    enabled: !!veyra.pushNative && veyra.pushNative.packageAvailable && !veyra.pushNative.packageBusy
+                                    text: veyra.pushNative && veyra.pushNative.packageBusy ? qsTr("请稍候…")
+                                          : veyra.pushNative && veyra.pushNative.installed ? qsTr("更新") : qsTr("下载并安装")
+                                    onClicked: veyra.pushNative.installPackage()
+                                }
+                                VButton {
+                                    objectName: "set-native-open"
+                                    visible: !!veyra.pushNative && veyra.pushNative.installed
+                                    text: qsTr("打开 Native 模式")
+                                    onClicked: root.requestPage("native")
+                                }
+                                VButton {
+                                    objectName: "set-native-remove"
+                                    visible: !!veyra.pushNative && veyra.pushNative.installed
+                                    ghost: true
+                                    enabled: !!veyra.pushNative && !veyra.pushNative.packageBusy
+                                    text: qsTr("从 PushFPS 中移除")
+                                    onClicked: veyra.pushNative.removePackage()
+                                }
+                            }
+                        }
+                    }
                     // PushFPS: Apex Neural Rendering. ANR may not be redistributed, so PushFPS links to
                     // Apex's releases and installs the package the user downloaded on this PC.
                     VGroup {

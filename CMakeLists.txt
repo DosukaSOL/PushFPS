@@ -1304,6 +1304,11 @@ target_include_directories(veyra_push_ocr_windows_tests PRIVATE ${CMAKE_CURRENT_
 target_compile_definitions(veyra_push_ocr_windows_tests PRIVATE UNICODE _UNICODE NOMINMAX)
 target_compile_options(veyra_push_ocr_windows_tests PRIVATE /utf-8 /EHsc)
 target_link_libraries(veyra_push_ocr_windows_tests PRIVATE windowsapp windowscodecs)
+# PushFPS 4.7 Native mode: PushFPS Native's own files read and written as it does (ui/PushNativeFiles.h; pure,
+# also builds with g++).
+add_executable(veyra_push_native_files_tests tests/unit/PushNativeFilesTests.cpp)
+target_compile_features(veyra_push_native_files_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_native_files_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # PushFPS Discord status: what is shown and every byte written (ui/PushDiscordPresence.h; pure, also builds
 # with g++), and the connection against a pretend Discord on pipes of the test's own (ui/PushDiscordClient.h).
 add_executable(veyra_push_discord_presence_tests tests/unit/PushDiscordPresenceTests.cpp)
@@ -1674,6 +1679,8 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
     src/ui/bridge/PushControl.cpp
     src/ui/bridge/PushKbm.cpp
     src/ui/bridge/PushDiscord.cpp
+    src/ui/bridge/PushNative.cpp
+    src/ui/PushNativeMode.cpp include/veyra/ui/PushNativeMode.h
     src/ui/bridge/PushOcr.cpp
     src/ui/bridge/PushStudio.cpp
     src/ui/bridge/PushFrameInput.cpp
