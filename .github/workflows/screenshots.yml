@@ -100,6 +100,7 @@ jobs:
           & "D:\pf\native\PushFPS Native.exe" --install D:\Games\LumenValley\LumenValley.exe | Out-Host
           & "D:\pf\native\PushFPS Native.exe" --check D:\SteamLibrary\steamapps\common\VacGame\VacGame.exe --json | Out-Host
           Get-Content "$data\app.ini" | Out-Host
+          exit 0   # the VAC game's check exits 3 on purpose
 
       # The interface is loaded from disk next to the program, so another commit's qml/ can be laid over it.
       # Only what the installed program already offers works behind it (a new preference needs a new build).
