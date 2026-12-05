@@ -53,6 +53,7 @@ Item {
             veyra.aspectMode = 0
             quick.screenAspectOverride = 0
             veyra.audioSyncMode = 0; veyra.audioSyncLive = false; veyra.audioCompensationMs = 0
+            veyra.running = false; quick.windowedOverride = -1
         }
         function cleanup() { init() }
         function control(name) { const c = findChild(quick, name); verify(c !== null, name); return c }
@@ -1467,6 +1468,39 @@ Item {
             compare(veyra.displaySync, 2, "no VRR with frame generation: sync from before, no tearing")
             sw.toggled(false)
             veyra.fgEnabled = false
+            veyra.vrrState = 0
+        }
+
+        function test_lowest_latency_says_a_window_adds_a_refresh() {
+            // Nothing playing: no word about the window.
+            veyra.nvidiaLowLatencyAvailable = false; veyra.fgLowQueue = false; veyra.vrrState = 2
+            veyra.displaySync = 2; veyra.variableRefresh = false; veyra.outputRateMode = 0
+            veyra.displayRefreshHz = 165
+            quick.windowedOverride = 1
+            verify(!quick.playsInWindow)
+            compare(quick.lowestLatencyHint, "一键减少等待：画质、补帧和 AI 增强都不变")
+            // Playing in a window, switch off: the short line, then what the window costs at 165 Hz (two refreshes, 12 ms).
+            veyra.running = true
+            verify(quick.playsInWindow)
+            verify(quick.lowestLatencyHint.indexOf("一键减少等待：画质、补帧和 AI 增强都不变。") === 0, quick.lowestLatencyHint)
+            verify(quick.lowestLatencyHint.indexOf("约 12 毫秒") >= 0, quick.lowestLatencyHint)
+            // Switch on (it would go full screen; here the window stays): the note follows the switch's own line.
+            const sw = control("pushfps-lowest-latency")
+            sw.toggled(true)
+            verify(quick.lowestLatency)
+            verify(quick.lowestLatencyHint.indexOf("画面可能撕裂") >= 0, quick.lowestLatencyHint)
+            verify(quick.lowestLatencyHint.indexOf("桌面合成") >= 0, quick.lowestLatencyHint)
+            // Full screen: nothing about the window.
+            quick.windowedOverride = 0
+            verify(!quick.playsInWindow)
+            compare(quick.lowestLatencyHint.indexOf("桌面合成"), -1)
+            // Read from the card's own window: the test window is not full screen, so it counts as a window.
+            quick.windowedOverride = -1
+            compare(quick.playsInWindow, quick.Window.window !== null && quick.Window.window.visibility !== Window.FullScreen)
+            // A screen whose rate is not known: the note without a number.
+            quick.windowedOverride = 1; veyra.displayRefreshHz = 0
+            verify(quick.lowestLatencyHint.indexOf("最多多等两次刷新；") >= 0, quick.lowestLatencyHint)
+            sw.toggled(false)
             veyra.vrrState = 0
         }
 

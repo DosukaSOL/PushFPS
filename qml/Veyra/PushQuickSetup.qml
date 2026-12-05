@@ -146,19 +146,39 @@ VGroup {
         }
         veyra.logUi("push-latency", "lowest latency off (previous settings restored)")
     }
+    // In a window the desktop compositor (DWM) composes the picture at a refresh and shows it at the next,
+    // so a frame waits up to two refreshes more; full screen with nothing on top lets Windows flip it
+    // straight to the screen. Measured with a 60 FPS capture on a 4K 165 Hz screen (RX 9070 XT, clean
+    // install, PresentMon, 28 November 2026): Present to screen 11.8 to 13.0 ms p50 in a window (Composed:
+    // Flip, with or without Lowest latency), 0.87 ms full screen with Lowest latency (Independent Flip):
+    // two refreshes of 6.1 ms. A card that is in no window (its page is not shown, as the home page in full
+    // screen) is not in a window either. windowedOverride is for tests: -1 reads the window, 0 full screen,
+    // 1 a window.
+    property int windowedOverride: -1
+    readonly property bool playsInWindow: veyra.running === true
+        && (quick.windowedOverride >= 0 ? quick.windowedOverride === 1
+                                        : (quick.Window.window !== null && quick.Window.window.visibility !== Window.FullScreen))
+    readonly property string windowCompositionNote: {
+        if (!quick.playsInWindow) return ""
+        const hz = Number(veyra.displayRefreshHz || 0)
+        return hz > 0 ? qsTr("在窗口中播放时，Windows 桌面合成会让每帧最多多等两次刷新（约 %1 毫秒）；全屏可以省掉。").arg((2000 / hz).toFixed(0))
+                      : qsTr("在窗口中播放时，Windows 桌面合成会让每帧最多多等两次刷新；全屏可以省掉。")
+    }
     readonly property string lowestLatencyHint: {
+        const window = quick.windowCompositionNote
         const ms = Number(quick.liveStats.latencyMs || 0)
         const now = ms > 0 ? qsTr("现在电脑处理延迟 %1 毫秒。").arg(ms.toFixed(0)) : ""
         const capture = Number(quick.liveStats.captureFps || 0)
         const tip = capture > 0 && capture < 100 && (quick.consoleId === "ps5" || quick.consoleId === "ps5pro" || quick.consoleId === "xbox")
                   ? qsTr("主机输出 120 Hz 时每帧还能早约 8 毫秒到达。") : ""
-        if (!quick.lowestLatency) return qsTr("一键减少等待：画质、补帧和 AI 增强都不变")
+        if (!quick.lowestLatency) return window ? qsTr("一键减少等待：画质、补帧和 AI 增强都不变。") + window
+                                                : qsTr("一键减少等待：画质、补帧和 AI 增强都不变")
         if (veyra.fgEnabled !== true)
             // Level 3 or more: VRR can run (FreeSync / G-SYNC switched on); level 2 is a screen
             // that supports it with it switched off, where a tearing present does tear.
             return now + (Number(veyra.vrrState || 0) >= 3 ? qsTr("单帧队列和全屏已开启；补帧关闭时每帧一到就显示，不等屏幕刷新，可变刷新范围内不撕裂。")
-                                           : qsTr("单帧队列和全屏已开启；补帧关闭时每帧一到就显示，不等屏幕刷新，画面可能撕裂。")) + tip
-        return now + (quick.vrrCapable ? qsTr("单帧队列、全屏、可变刷新已开启。") : qsTr("单帧队列和全屏已开启；屏幕不支持可变刷新，帧同步保持不变以免画面撕裂。")) + tip
+                                           : qsTr("单帧队列和全屏已开启；补帧关闭时每帧一到就显示，不等屏幕刷新，画面可能撕裂。")) + window + tip
+        return now + (quick.vrrCapable ? qsTr("单帧队列、全屏、可变刷新已开启。") : qsTr("单帧队列和全屏已开启；屏幕不支持可变刷新，帧同步保持不变以免画面撕裂。")) + window + tip
     }
     objectName: "pushfps-quick-setup"
     // Home shows the short form: no low-latency row and no intro line.

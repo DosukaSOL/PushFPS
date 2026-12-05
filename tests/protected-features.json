@@ -2469,6 +2469,22 @@
     }
    ],
    "needs_hardware": "an Xbox console and a Microsoft account, played through PushFPS's Xbox streaming"
+  },
+  {
+   "id": "F93",
+   "what": "Lowest latency says what a window costs: while a picture plays in a window, the row's hint adds that Windows' desktop compositor makes each frame wait up to two more refreshes (2000 / the screen's rate, in ms) and that full screen avoids it; nothing is said in full screen or with nothing playing",
+   "guards": [
+    {
+     "file": "tests/qml/quick/tst_push_quick_setup.qml",
+     "ci": "tst_push_quick_setup",
+     "contains": "function test_lowest_latency_says_a_window_adds_a_refresh()"
+    },
+    {
+     "file": "qml/Veyra/PushQuickSetup.qml",
+     "contains": "readonly property string windowCompositionNote"
+    }
+   ],
+   "needs_hardware": "PresentMon on a real screen: Composed: Flip in a window, Independent Flip full screen"
   }
  ]
 }
