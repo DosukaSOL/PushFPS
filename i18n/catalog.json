@@ -19154,6 +19154,24 @@
    "ru": "Выделить кодек субтитров"
   },
   {
+   "zh": "分配编码器参数集内存失败",
+   "src": "src/engine/VideoExportJob.cpp",
+   "zh-TW": "配置編碼器參數集記憶體失敗",
+   "en": "Could not allocate memory for the encoder's parameter sets",
+   "ja": "エンコーダーのパラメーターセット用メモリを確保できませんでした",
+   "ko": "인코더 매개변수 집합용 메모리를 할당하지 못했습니다",
+   "nl": "Kon geen geheugen toewijzen voor de parametersets van de encoder",
+   "de": "Speicher für die Parametersätze des Encoders konnte nicht reserviert werden",
+   "es": "No se pudo reservar memoria para los conjuntos de parámetros del codificador",
+   "fr": "Impossible d'allouer la mémoire des jeux de paramètres de l'encodeur",
+   "it": "Impossibile allocare memoria per i set di parametri dell'encoder",
+   "pt-BR": "Não foi possível alocar memória para os conjuntos de parâmetros do codificador",
+   "tr": "Kodlayıcının parametre kümeleri için bellek ayrılamadı",
+   "ar": "تعذّر حجز ذاكرة لمجموعات معاملات المُرمِّز",
+   "pl": "Nie udało się przydzielić pamięci na zestawy parametrów kodera",
+   "ru": "Не удалось выделить память для наборов параметров кодировщика"
+  },
+  {
    "zh": "分配轨道数据包",
    "src": "src/engine/ExportStreams.cpp",
    "zh-TW": "分配軌道資料包",
@@ -63075,6 +63093,24 @@
    "ar": "لم ينتهِ المُشغّل؛ انظر تشخيصات الشفرة",
    "pl": "Enkoder nie skończył; zobacz diagnostykę enkodera",
    "ru": "Энкодер не удалось закончить; см. Диагностика кодера"
+  },
+  {
+   "zh": "编码器未输出视频参数集（SPS/PPS）",
+   "src": "src/engine/LiveRecorder.cpp",
+   "zh-TW": "編碼器未輸出視訊參數集（SPS/PPS）",
+   "en": "The encoder gave no video parameter sets (SPS/PPS)",
+   "ja": "エンコーダーがビデオパラメーターセット（SPS/PPS）を出力しませんでした",
+   "ko": "인코더가 비디오 매개변수 집합(SPS/PPS)을 내보내지 않았습니다",
+   "nl": "De encoder gaf geen videoparametersets (SPS/PPS)",
+   "de": "Der Encoder hat keine Video-Parametersätze (SPS/PPS) ausgegeben",
+   "es": "El codificador no entregó los conjuntos de parámetros de vídeo (SPS/PPS)",
+   "fr": "L'encodeur n'a fourni aucun jeu de paramètres vidéo (SPS/PPS)",
+   "it": "L'encoder non ha fornito i set di parametri video (SPS/PPS)",
+   "pt-BR": "O codificador não entregou os conjuntos de parâmetros de vídeo (SPS/PPS)",
+   "tr": "Kodlayıcı video parametre kümelerini (SPS/PPS) vermedi",
+   "ar": "لم يُخرج المُرمِّز مجموعات معاملات الفيديو (SPS/PPS)",
+   "pl": "Koder nie przekazał zestawów parametrów wideo (SPS/PPS)",
+   "ru": "Кодировщик не выдал наборы параметров видео (SPS/PPS)"
   },
   {
    "zh": "编码器返回了未知帧序号",
