@@ -732,7 +732,7 @@ jobs:
           Write-Host "PushFPS started and loaded its interface with no QML errors."
           # Every main page and the capture dialog, each in a fresh profile: no QML errors either.
           $pages = @(@('--page', 'pro', '--tab', 'fg'), @('--page', 'pro', '--tab', 'quality'), @('--page', 'pro', '--tab', 'display'),
-                     @('--page', 'set'), @('--page', 'min'), @('--page', 'exp'), @('--page', 'live'), @('--page', 'watch'), @('--page', 'home', '--dialog', 'capture'))
+                     @('--page', 'set'), @('--page', 'min'), @('--page', 'exp'), @('--page', 'live'), @('--page', 'watch'), @('--page', 'native'), @('--page', 'home', '--dialog', 'capture'))
           $i = 0
           foreach ($pa in $pages) {
             $i++

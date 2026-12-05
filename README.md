@@ -28,7 +28,7 @@ Nothing changes on the console or in the game: you need a capture card and a gra
 
 <sub>Built on <a href="https://github.com/Likely7/Veyra-NRVideo">Veyra</a> by Likely7 · ANR frame generation by <a href="https://apexcompute.com">Apex Compute</a></sub>
 
-<sub>Questions, setups and clips: <a href="https://discord.gg/N88znNpSgC">join the PushFPS Discord</a></sub>
+<sub>Questions, setups and clips: <a href="https://discord.gg/N88znNpSgC">join the PushFPS Discord</a> · PC games: <a href="#native-mode-pc-games-with-pushfps-native">Native mode</a> with <a href="https://github.com/DosukaSOL/PushFPS-Native">PushFPS Native</a></sub>
 
 <br>
 
@@ -969,6 +969,31 @@ streams over **RTP and UDP**, lets you go back in a running stream (**live times
 translated subtitles** on Windows 11: what is said is read by Windows' live captions and translated on the
 picture, with a model that runs on your PC unless you choose an online engine. A translated line stays for a
 time you choose after its original ended (1.5 seconds unless you change it), so there is time to read it.
+
+## Native mode: PC games with PushFPS Native
+
+[PushFPS Native](https://github.com/DosukaSOL/PushFPS-Native) is the PushFPS family's tool for games on your
+PC: frame generation (2X, 3X, 4X), Native HDR for SDR games, sharpening and a live in-game menu
+(**Ctrl+Shift+N**) for single-player **Direct3D 11 and 12** games. It is free and open source, and since 4.7 it
+can be set up from inside PushFPS:
+
+- **Get it** when you install PushFPS (the installer asks), or later in **Settings → Components and licences →
+  PushFPS Native → Download and install**. It is about 1 MB, downloaded from PushFPS Native's own GitHub
+  release and checked against the SHA-256 that this PushFPS release pins.
+- **Native mode** then appears in the sidebar: add a game (the program that starts it), install or remove
+  PushFPS Native there, and set frame generation, pacing, the frame rate limit, Native HDR, sharpening and
+  the frame rate readout for each game. PushFPS Native's own app shows the same list and settings.
+
+> [!WARNING]
+> **Single-player games without anti-cheat only.** PushFPS Native runs inside the game's own process, which
+> is exactly what anti-cheat software looks for, and it cannot tell a frame rate tool from a cheat: in a game
+> with anti-cheat, or in any online game, an account can be banned, and some bans are permanent. Native mode
+> uses PushFPS Native's own checks: it refuses games with an anti-cheat, and for Steam games it reads Steam's
+> record of the game on your PC and refuses games Steam lists with Valve Anti-Cheat or as multiplayer only;
+> a single-player game with online play needs your word that you play it offline.
+
+The console features above are unchanged: Native mode is a page of its own, there only when the package is
+installed.
 
 ## Read the text on the picture
 
