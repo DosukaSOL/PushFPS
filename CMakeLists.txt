@@ -1159,6 +1159,9 @@ add_executable(veyra_push_display_peak_tests tests/unit/PushDisplayPeakTests.cpp
 target_compile_features(veyra_push_display_peak_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_display_peak_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # PushFPS: the line of the live split comparison (engine/PushCompareLine.h, pure; also builds with g++).
+add_executable(veyra_push_measure_clock_tests tests/unit/PushMeasureClockTests.cpp)
+target_compile_features(veyra_push_measure_clock_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_measure_clock_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_executable(veyra_push_compare_line_tests tests/unit/PushCompareLineTests.cpp)
 target_compile_features(veyra_push_compare_line_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_compare_line_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -1228,6 +1231,15 @@ target_include_directories(veyra_push_kbm_tests PRIVATE ${CMAKE_CURRENT_SOURCE_D
 add_executable(veyra_push_stream_pad_tests tests/unit/PushStreamPadTests.cpp)
 target_compile_features(veyra_push_stream_pad_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_stream_pad_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# PushFPS 4.6: the time a WASAPI capture input gives its sound (WasapiPacketClock; header only, uses windows.h's types).
+add_executable(veyra_push_wasapi_clock_tests tests/unit/PushWasapiClockTests.cpp)
+target_compile_features(veyra_push_wasapi_clock_tests PRIVATE cxx_std_20)
+target_compile_definitions(veyra_push_wasapi_clock_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+target_include_directories(veyra_push_wasapi_clock_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# PushFPS 4.6: the controller's buttons put on other buttons (remoteplay/PushPadRemap.h, pure; also builds with g++).
+add_executable(veyra_push_pad_remap_tests tests/unit/PushPadRemapTests.cpp)
+target_compile_features(veyra_push_pad_remap_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_pad_remap_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # PushFPS: how long a PS5 reconnect waits (remoteplay/PushRetryWait.h) and FFmpeg's lines in the log
 # (media/PushLogLimiter.h); both pure, also build with g++.
 add_executable(veyra_push_packet_stamps_tests tests/unit/PushPacketStampsTests.cpp)
@@ -2032,7 +2044,7 @@ add_executable(veyra_sr_reconstruction_tests tests/integration/SrReconstructionT
   target_link_libraries(veyra_repair_fg_tests PRIVATE veyra_pipeline veyra_sinks veyra_nvof)
 
   # Headless quality-core runner (Playbook R3.3): the phase5 gate's quality
-  add_library(veyra_engine STATIC src/engine/EngineController.cpp src/engine/EngineWatchdog.cpp src/engine/PreviewGpuSession.cpp src/engine/EngineControllerImage.cpp src/engine/PosterFrame.cpp src/engine/EffectChain.cpp src/engine/PresetLibrary.cpp src/ui/PlayerUiFacade.cpp src/engine/TiledImageProcessor.cpp src/engine/PresetStore.cpp src/engine/VideoPresenter.cpp src/engine/DisplayStateService.cpp src/engine/VideoExportJob.cpp src/engine/ExportStreams.cpp src/engine/ExportQueue.cpp src/engine/ExportJobManager.cpp src/engine/Subtitles.cpp src/engine/FgCompatibilityProbe.cpp src/engine/LiveRecorder.cpp src/engine/PushPartWriter.cpp src/engine/ReplayBuffer.cpp src/engine/MicrophoneCapture.cpp src/engine/PushHud.cpp src/engine/PushHudSampler.cpp src/engine/RecordingCompare.cpp src/engine/RecordingComparePlan.cpp src/engine/LiveStream.cpp src/engine/Mp4Finalize.cpp src/engine/PushAudioMix.cpp src/engine/PushStreamOverlay.cpp src/engine/PushLayerSources.cpp src/engine/PushLayerSourcesShape.cpp src/engine/PushAuxAudio.cpp src/engine/PushAuxFifo.cpp src/engine/PushQuality.cpp src/engine/PushQualityProbe.cpp src/engine/PushInputLatency.cpp src/engine/PushInputLatencyProbe.cpp)
+  add_library(veyra_engine STATIC src/engine/EngineController.cpp src/engine/EngineWatchdog.cpp src/engine/PreviewGpuSession.cpp src/engine/EngineControllerImage.cpp src/engine/PosterFrame.cpp src/engine/EffectChain.cpp src/engine/PresetLibrary.cpp src/ui/PlayerUiFacade.cpp src/engine/TiledImageProcessor.cpp src/engine/PresetStore.cpp src/engine/VideoPresenter.cpp src/engine/PushMeasureClockDraw.cpp src/engine/DisplayStateService.cpp src/engine/VideoExportJob.cpp src/engine/ExportStreams.cpp src/engine/ExportQueue.cpp src/engine/ExportJobManager.cpp src/engine/Subtitles.cpp src/engine/FgCompatibilityProbe.cpp src/engine/LiveRecorder.cpp src/engine/PushPartWriter.cpp src/engine/ReplayBuffer.cpp src/engine/MicrophoneCapture.cpp src/engine/PushHud.cpp src/engine/PushHudSampler.cpp src/engine/RecordingCompare.cpp src/engine/RecordingComparePlan.cpp src/engine/LiveStream.cpp src/engine/Mp4Finalize.cpp src/engine/PushAudioMix.cpp src/engine/PushStreamOverlay.cpp src/engine/PushLayerSources.cpp src/engine/PushLayerSourcesShape.cpp src/engine/PushAuxAudio.cpp src/engine/PushAuxFifo.cpp src/engine/PushQuality.cpp src/engine/PushQualityProbe.cpp src/engine/PushInputLatency.cpp src/engine/PushInputLatencyProbe.cpp)
   target_sources(veyra_pipeline PRIVATE src/guidance/AmdOpticalFlow.cpp
     src/guidance/GpuDisOpticalFlow.cpp third_party/gpu-dis/src/gpu/native_strict_dis_provider.cpp)
   target_include_directories(veyra_pipeline PRIVATE third_party/gpu-dis/src/gpu)

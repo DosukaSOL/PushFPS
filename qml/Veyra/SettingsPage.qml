@@ -609,6 +609,17 @@ VPage {
                                 onToggled: checked => veyra.setPreference("pushSharpScaling", checked)
                             }
                         }
+                        // PushFPS: the measurement clock drawn into the picture (engine/PushMeasureClock.h).
+                        VRow {
+                            objectName: "set-measure-clock-row"
+                            label: qsTr("测量时钟")
+                            hint: qsTr("在画面里画出毫秒时钟（测试信号时钟的左侧），用手机慢动作拍下即可量出全屏的实际延迟；平时请保持关闭")
+                            VSwitch {
+                                objectName: "set-measure-clock"
+                                checked: veyra.preferences.pushMeasureClock === true
+                                onToggled: checked => veyra.setPreference("pushMeasureClock", checked)
+                            }
+                        }
                     }
                     VH3 { text: qsTr("HDR"); Layout.topMargin: 6 }
                     VGroup {
@@ -1935,6 +1946,13 @@ VPage {
                             label: qsTr("鼠标和键盘")
                             hint: qsTr("用鼠标和键盘玩主机游戏：GTA 6、GTA V 和 Red Dead Redemption 2 的键位，每个键都可以改")
                             VButton { objectName: "set-kbm-open"; text: qsTr("按键设置"); onClicked: veyra.navigate("kbm") }
+                        }
+                        // PushFPS 4.6: the controller's buttons on other buttons (PushPadRemapDialog.qml).
+                        VRow {
+                            objectName: "set-padremap"
+                            label: qsTr("手柄按键")
+                            hint: qsTr("把手柄上的按键换到别的按键上：主机收到的是换过的按键")
+                            VButton { objectName: "set-padremap-open"; text: qsTr("更改"); onClicked: veyra.navigate("padremap") }
                         }
                     }
                     VGroup {

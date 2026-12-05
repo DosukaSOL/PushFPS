@@ -365,6 +365,10 @@ with the controller and aim with the mouse once you're out of the car.
   Play* in the capture card window. While something is missing, the *Mouse and keyboard* row says what and
   offers the button that fixes it.
 
+**Controller buttons**: put your controller's buttons on other buttons (quick setup, *Controller buttons*): pick
+the button each one should press, or nothing, or swap ✕ and ○ with one press. It works on the same three ways
+of playing as the mouse and keyboard; the PS button and the sticks always stay where they are.
+
 **PS5 voice chat**: turn on *PC microphone* in the PS5 window and your microphone (the one chosen in
 *Settings → Recording*) joins party and game chat. **F2** mutes and unmutes it, also while the console has
 the keyboard.
@@ -1066,6 +1070,7 @@ the window.</sub>
 | Monster Capture Card | Reported working by a user (PS5 over USB 3.0, RTX 2080 SUPER) |
 | Magewell Pro Capture HDMI 4K Plus LT | Reported working by a user (PS5 Pro over PCIe, RTX 5090) |
 | UGREEN 15389 (CM629) | Reported working by a user (PS5 at 1080p60 over USB 3.2, RTX 4070 SUPER) |
+| UGREEN 25854 | Reported working by a user (PS5 at 1080p60 over USB 3.2, RTX 4060; MJPEG at 60 FPS, the uncompressed format only goes up to 10 FPS) |
 | Benfei Video/Audio Capture Card | Reported working by a user (PS5 at 1080p60, RTX 4060; no HDR, sound sometimes only after switching the PS5's resolution) |
 
 Any card that Windows shows as a camera and that sends uncompressed 1080p60 or 4K60 should work. The quick
@@ -1405,7 +1410,8 @@ PushFPS is built on **[Veyra](https://github.com/Likely7/Veyra-NRVideo)** by
 project; Veyra's engine, capture support and streaming sources are still at its core. PushFPS 4.1 is built on
 Veyra 2.2.0, which brought the virtual camera, Dolby Vision, live translated subtitles, streams over RTP and
 UDP with timeshift, and the finer scaling to the window; the quick tour's spotlight and the way a recording is
-cut into parts at a keyframe (4.2) come from it too. Likely7 is on
+cut into parts at a keyframe (4.2) come from it too. PushFPS 4.6 takes the Xbox controller fix, the USB sound
+timing and the virtual camera's safer setup from Veyra 2.2.2. Likely7 is on
 [X](https://x.com/likely2002) and [YouTube](https://www.youtube.com/@Likely7Ai).
 
 ANR frame generation is **[Apex Neural Rendering](https://github.com/apex-compute/ANR)** by
