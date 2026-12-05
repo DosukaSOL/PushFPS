@@ -160,7 +160,7 @@ def scene_safety(canvas, t):
            ("Refuses anti-cheat games", "Easy Anti-Cheat, BattlEye, Vanguard and more"),
            ("Reads Steam's own record", "Games with Valve Anti-Cheat are refused"),
            ("Online play? Play offline", "It asks first, and reminds you at every start")],
-          None)
+          ("When a game isn't safe, it stays out", "And tells you why"))
 
 
 def scene_app(canvas, t):
