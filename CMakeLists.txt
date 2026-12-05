@@ -1240,6 +1240,18 @@ target_include_directories(veyra_push_wasapi_clock_tests PRIVATE ${CMAKE_CURRENT
 add_executable(veyra_push_pad_remap_tests tests/unit/PushPadRemapTests.cpp)
 target_compile_features(veyra_push_pad_remap_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_pad_remap_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_executable(veyra_push_audio_recovery_tests tests/unit/PushAudioRecoveryTests.cpp)
+target_compile_features(veyra_push_audio_recovery_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_audio_recovery_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_executable(veyra_push_pad_registration_tests tests/unit/PushPadRegistrationTests.cpp)
+target_compile_features(veyra_push_pad_registration_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_pad_registration_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_executable(veyra_push_annexb_tests tests/unit/PushAnnexBTests.cpp)
+target_compile_features(veyra_push_annexb_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_annexb_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # PushFPS: how long a PS5 reconnect waits (remoteplay/PushRetryWait.h) and FFmpeg's lines in the log
 # (media/PushLogLimiter.h); both pure, also build with g++.
 add_executable(veyra_push_packet_stamps_tests tests/unit/PushPacketStampsTests.cpp)

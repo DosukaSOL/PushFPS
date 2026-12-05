@@ -2617,6 +2617,90 @@
     }
    ],
    "needs_hardware": "a PS5 or Xbox played through PushFPS with a controller"
+  },
+  {
+   "id": "F101",
+   "what": "A capture card's DirectShow sound that never sends no longer stops the picture again and again: three attempts without a packet give up, a graph with no PCM session (receiver passthrough, an input that never connected) is never touched, a failed reconnect is not tried again",
+   "guards": [
+    {
+     "file": "tests/unit/PushAudioRecoveryTests.cpp",
+     "ci": "veyra_push_audio_recovery_tests",
+     "contains": "now: no session, the picture is never stopped"
+    },
+    {
+     "file": "tests/unit/PushAudioRecoveryTests.cpp",
+     "ci": "veyra_push_audio_recovery_tests",
+     "contains": "now: three attempts, then never again"
+    },
+    {
+     "file": "include/veyra/source/AudioInputRecovery.h",
+     "contains": "static constexpr unsigned kMaxAttempts=3;"
+    },
+    {
+     "file": "src/source/CaptureCardSource.cpp",
+     "contains": "if(!p.audioSession&&!p.vendorAudio){"
+    }
+   ],
+   "needs_hardware": "a capture card whose DirectShow sound input stalls, or HDMI passthrough to a receiver"
+  },
+  {
+   "id": "F102",
+   "what": "The Xbox stream announces its controller 500 ms after removing the old one, never in one add/remove/add burst",
+   "guards": [
+    {
+     "file": "tests/unit/PushPadRegistrationTests.cpp",
+     "ci": "veyra_push_pad_registration_tests",
+     "contains": "sent exactly once"
+    },
+    {
+     "file": "src/xbox/WebRtcSession.cpp",
+     "contains": "padRegistration_.removed(std::chrono::steady_clock::now());"
+    },
+    {
+     "file": "src/xbox/WebRtcSession.cpp",
+     "contains": "sendPadAddIfDue();   // a stream with no controller report still announces its pad"
+    }
+   ],
+   "needs_hardware": "an Xbox streamed through PushFPS with a controller or mouse and keyboard"
+  },
+  {
+   "id": "F103",
+   "what": "A Media Foundation encoder that publishes no sequence header at open (Intel Quick Sync) records and exports: the parameter sets come from the first keyframe, an IDR is a keyframe without the clean-point flag, a stream change sets the output type only",
+   "guards": [
+    {
+     "file": "tests/unit/PushAnnexBTests.cpp",
+     "ci": "veyra_push_annexb_tests",
+     "contains": "H.264: SPS and PPS in order, each behind 00 00 00 01"
+    },
+    {
+     "file": "src/sink/MfVideoEncoder.cpp",
+     "contains": "auto sets=annexb::parameterSets(data,length,hevc_);"
+    },
+    {
+     "file": "src/sink/MfVideoEncoder.cpp",
+     "contains": "if(!renegotiateOutput())return false;"
+    },
+    {
+     "file": "src/engine/LiveRecorder.cpp",
+     "contains": "(parameter sets come with the first keyframe)"
+    },
+    {
+     "file": "src/engine/VideoExportJob.cpp",
+     "contains": "if(!headerWritten&&!writeHeaderIfReady()){"
+    }
+   ],
+   "needs_hardware": "an Intel graphics card recording or exporting"
+  },
+  {
+   "id": "F104",
+   "what": "A window Windows refuses to capture on the engine's thread is tried once more on a single-threaded apartment",
+   "guards": [
+    {
+     "file": "src/source/ScreenCaptureSource.cpp",
+     "contains": "made=createCaptureItemOnSta(window,monitor,p.item);"
+    }
+   ],
+   "needs_hardware": "Windows with a window whose capture item is refused on a multithreaded apartment"
   }
  ]
 }
