@@ -2535,6 +2535,88 @@
     }
    ],
    "needs_hardware": "a capture card with a console game that misses refreshes (or lowlat-probe gen --hitch-every)"
+  },
+  {
+   "id": "F97",
+   "what": "The Xbox report tells the console which buttons, triggers and sticks are in use (games that read input through GameInput ignore the rest), says the client has no touch points and declines touch layouts, so a controller and the mouse and keyboard reach Xbox games",
+   "guards": [
+    {
+     "file": "tests/unit/PushStreamPadTests.cpp",
+     "ci": "veyra_push_stream_pad_tests",
+     "contains": "W: the left stick is in use, nothing else"
+    },
+    {
+     "file": "tests/unit/PushStreamPadTests.cpp",
+     "ci": "veyra_push_stream_pad_tests",
+     "contains": "the client says it has no touch points"
+    },
+    {
+     "file": "include/veyra/xbox/Protocol.h",
+     "contains": "detail::put32(b, at + 14, gamepadPhysicality(p));"
+    },
+    {
+     "file": "src/xbox/WebRtcSession.cpp",
+     "contains": "/streaming/touchcontrols"
+    }
+   ],
+   "needs_hardware": "an Xbox console and a game that reads input through GameInput, played through PushFPS's Xbox streaming"
+  },
+  {
+   "id": "F98",
+   "what": "A USB capture card's sound keeps one clock epoch through its timestamp jitter (no click or gap at every jump), and a rejected Dolby or DTS carrier is never played as PCM",
+   "guards": [
+    {
+     "file": "tests/unit/PushWasapiClockTests.cpp",
+     "ci": "veyra_push_wasapi_clock_tests",
+     "contains": "now: one epoch for thirty minutes, the time never runs backwards"
+    },
+    {
+     "file": "src/source/AverMediaAudioCarrier.cpp",
+     "contains": "if(now<rejectedCarrierUntil_){result.route=Route::Withheld;return result;}"
+    }
+   ],
+   "needs_hardware": "a USB capture card whose sound goes through a WASAPI input, and a console set to a bitstream format"
+  },
+  {
+   "id": "F99",
+   "what": "The virtual camera's setup, run as an administrator, never loads a camera filter (it reads back its own machine registration), and copies refuse a file swapped for a link",
+   "guards": [
+    {
+     "file": "src/virtualcam/CameraSetup.cpp",
+     "contains": "registeredDeviceEntry(HKEY_LOCAL_MACHINE,false)"
+    },
+    {
+     "file": "src/virtualcam/CameraSetup.cpp",
+     "contains": "FILE_FLAG_OPEN_REPARSE_POINT"
+    }
+   ],
+   "needs_hardware": "a Windows PC where the camera is installed for every program"
+  },
+  {
+   "id": "F100",
+   "what": "The controller's own buttons can be put on other buttons (issue 47): off unless switched on, applied to every controller poll before the mouse and keyboard, never the PS button",
+   "guards": [
+    {
+     "file": "tests/unit/PushPadRemapTests.cpp",
+     "ci": "veyra_push_pad_remap_tests",
+     "contains": "switched off: the state passes bit for bit"
+    },
+    {
+     "file": "tests/unit/PushPadRemapTests.cpp",
+     "ci": "veyra_push_pad_remap_tests",
+     "contains": "the PS button can never be moved"
+    },
+    {
+     "file": "src/ui/QmlPlayerBridge_p.h",
+     "contains": "remoteplay::padremap::apply(padRemap, polled)"
+    },
+    {
+     "file": "tests/qml/quick/tst_push_kbm.qml",
+     "ci": "tst_push_kbm",
+     "contains": "function test_controller_buttons_are_put_on_other_buttons"
+    }
+   ],
+   "needs_hardware": "a PS5 or Xbox played through PushFPS with a controller"
   }
  ]
 }

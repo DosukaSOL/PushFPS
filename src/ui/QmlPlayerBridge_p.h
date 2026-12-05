@@ -99,6 +99,7 @@ class QProcess;
 #include "veyra/remoteplay/Discovery.h"
 #include "veyra/remoteplay/ProfileStore.h"
 #include "veyra/remoteplay/PushPairingInput.h"
+#include "veyra/remoteplay/PushPadRemap.h"
 #include "veyra/remoteplay/PushPsnSignIn.h"
 #include <QLocale>
 #include <QNetworkAccessManager>
@@ -593,6 +594,9 @@ struct QmlPlayerBridge::Impl {
     // state, sent again with the keys when they change between two polls; kbmTarget is the session served.
     std::unique_ptr<ui::PushKbmCapture> kbm;
     remoteplay::ControllerState kbmPad;
+    // PushFPS 4.6: the controller's buttons put on other buttons (remoteplay/PushPadRemap.h, pref pushPadRemap), applied
+    // to every poll before the keyboard and mouse are mixed in. Off unless switched on.
+    remoteplay::padremap::Map padRemap;
     enum class KbmTarget { None, Ps5, Ps5Control, Xbox } kbmTarget = KbmTarget::None;
     std::chrono::steady_clock::time_point kbmMovedSent{};   // the last send of mouse movement alone
     // Switched on and no session takes them: why (remoteplay::kbm::kWaitingIds), shown and said when the
@@ -601,7 +605,8 @@ struct QmlPlayerBridge::Impl {
     KbmTarget kbmReadyNoticed = KbmTarget::None;
     std::chrono::steady_clock::time_point kbmWaitNoticeAt{};
     // A controller poll with the keyboard and mouse added when they serve this session.
-    remoteplay::ControllerState kbmMix(const remoteplay::ControllerState& pad, KbmTarget from) {
+    remoteplay::ControllerState kbmMix(const remoteplay::ControllerState& polled, KbmTarget from) {
+        const remoteplay::ControllerState pad = remoteplay::padremap::apply(padRemap, polled);
         kbmPad = pad;
         if (!kbm || kbmTarget != from) return pad;
         return kbm->apply(pad, from == KbmTarget::Xbox ? remoteplay::kbm::Console::Xbox : remoteplay::kbm::Console::Ps5);

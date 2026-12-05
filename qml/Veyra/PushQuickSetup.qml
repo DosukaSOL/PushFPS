@@ -9,6 +9,7 @@ import "PushCompareClip.js" as CompareClip
 import "PushCrop.js" as Crop
 import "PushUpscale.js" as Upscale
 import "PushKbm.js" as Kbm
+import "PushPadRemap.js" as PadRemap
 
 // PushFPS quick setup: the choices most console players make, above the detailed
 // controls. Every control here only sets existing settings (frame generation on/off,
@@ -1339,6 +1340,30 @@ VGroup {
             objectName: "pushfps-kbm-fix-row"
             switchedOn: kbmRow.cfg.on
             kbmState: kbmRow.kbmState
+        }
+        // PushFPS 4.6: the controller's buttons on other buttons (PushPadRemapDialog.qml, issue 47).
+        VRow {
+            id: padRemapRow
+            objectName: "pushfps-padremap-row"
+            readonly property var cfg: PadRemap.config(String(veyra.preferences.pushPadRemap || ""))
+            label: qsTr("手柄按键")
+            help: qsTr("PS 键、摇杆和触控板上的手指保持不变。用于 PS5 远程游玩、开着“用远程游玩控制 PS5”的采集卡，以及 Xbox 串流。")
+            hint: !padRemapRow.cfg.on ? qsTr("把手柄上的按键换到别的按键上：主机收到的是换过的按键")
+                 : PadRemap.moved(padRemapRow.cfg) > 0 ? qsTr("已换 %1 个按键").arg(PadRemap.moved(padRemapRow.cfg)) : qsTr("还没有换任何按键")
+            hintBelow: true
+            RowLayout {
+                spacing: 8
+                VButton {
+                    objectName: "pushfps-padremap-edit"
+                    text: qsTr("更改")
+                    onClicked: veyra.navigate("padremap")
+                }
+                VSwitch {
+                    objectName: "pushfps-padremap"
+                    checked: padRemapRow.cfg.on
+                    onToggled: v => veyra.setPreference("pushPadRemap", PadRemap.text(PadRemap.withOn(padRemapRow.cfg, v)))
+                }
+            }
         }
     }
     PushSection {

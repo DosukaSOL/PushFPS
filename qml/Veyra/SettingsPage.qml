@@ -1947,6 +1947,13 @@ VPage {
                             hint: qsTr("用鼠标和键盘玩主机游戏：GTA 6、GTA V 和 Red Dead Redemption 2 的键位，每个键都可以改")
                             VButton { objectName: "set-kbm-open"; text: qsTr("按键设置"); onClicked: veyra.navigate("kbm") }
                         }
+                        // PushFPS 4.6: the controller's buttons on other buttons (PushPadRemapDialog.qml).
+                        VRow {
+                            objectName: "set-padremap"
+                            label: qsTr("手柄按键")
+                            hint: qsTr("把手柄上的按键换到别的按键上：主机收到的是换过的按键")
+                            VButton { objectName: "set-padremap-open"; text: qsTr("更改"); onClicked: veyra.navigate("padremap") }
+                        }
                     }
                     VGroup {
                         Repeater {

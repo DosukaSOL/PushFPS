@@ -247,6 +247,27 @@ Item {
             sw.toggled(false)
             verify(JSON.parse(veyra.preferences.pushKbm).on === false)
         }
+        // 4.6 (issue 47): the controller's buttons on other buttons, a row under the keyboard's.
+        function test_controller_buttons_row_switches_and_opens_its_window() {
+            const row = control("pushfps-padremap-row"), sw = control("pushfps-padremap")
+            verify(quick.sectionItems.find(s => s.sectionId === "setup").holds("pushfps-padremap-row"), "it stands in the console and game section")
+            verify(!sw.checked, "off until switched on")
+            compare(row.hint, qsTr("把手柄上的按键换到别的按键上：主机收到的是换过的按键"))
+            sw.toggled(true)
+            compare(JSON.parse(veyra.preferences.pushPadRemap).on, true)
+            compare(row.hint, qsTr("还没有换任何按键"))
+            veyra.setPreference("pushPadRemap", JSON.stringify({ on: true, map: { cross: "circle", circle: "cross" } }))
+            compare(row.hint, qsTr("已换 %1 个按键").arg(2))
+            let page = ""
+            const opened = function(p) { page = p }
+            veyra.navigate.connect(opened)
+            control("pushfps-padremap-edit").clicked()
+            veyra.navigate.disconnect(opened)
+            compare(page, "padremap", "the layout opens in its own window")
+            sw.toggled(false)
+            const saved = JSON.parse(veyra.preferences.pushPadRemap)
+            verify(saved.on === false && saved.map.cross === "circle", "switched off, the layout is kept")
+        }
         // 4.5.7: a capture card alone cannot press anything on the console; the row says so and the row under it
         // switches on PS5 controller control (or opens PS5 streaming to pair the PS5 first).
         function test_mouse_and_keyboard_say_what_is_missing_under_the_row() {

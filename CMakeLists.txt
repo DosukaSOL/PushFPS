@@ -1236,6 +1236,10 @@ add_executable(veyra_push_wasapi_clock_tests tests/unit/PushWasapiClockTests.cpp
 target_compile_features(veyra_push_wasapi_clock_tests PRIVATE cxx_std_20)
 target_compile_definitions(veyra_push_wasapi_clock_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
 target_include_directories(veyra_push_wasapi_clock_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# PushFPS 4.6: the controller's buttons put on other buttons (remoteplay/PushPadRemap.h, pure; also builds with g++).
+add_executable(veyra_push_pad_remap_tests tests/unit/PushPadRemapTests.cpp)
+target_compile_features(veyra_push_pad_remap_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_pad_remap_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # PushFPS: how long a PS5 reconnect waits (remoteplay/PushRetryWait.h) and FFmpeg's lines in the log
 # (media/PushLogLimiter.h); both pure, also build with g++.
 add_executable(veyra_push_packet_stamps_tests tests/unit/PushPacketStampsTests.cpp)
