@@ -370,7 +370,6 @@ void PushNativeMode::runInstaller(const QStringList& args, const QString& doing)
                     QStringList{QStringLiteral("-InstallDir"), QDir::toNativeSeparators(appDir())});
     const bool installing = args.contains(QStringLiteral("-NativeOnly"));
     connect(p, &QProcess::finished, this, [this, p, installing](int code, QProcess::ExitStatus status) {
-        const QString tail = QString::fromLocal8Bit(p->readAllStandardOutput()).trimmed().section(QLatin1Char('\n'), -3);
         p->deleteLater();
         packageBusy_ = false;
         const bool ok = status == QProcess::NormalExit && code == 0;

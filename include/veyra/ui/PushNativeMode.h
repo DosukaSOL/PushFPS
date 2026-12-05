@@ -18,8 +18,10 @@
 // own files (ui/PushNativeFiles.h), so its app and this page show the same.
 #pragma once
 
+#include <QByteArray>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QVariantList>
 #include <QVariantMap>
 
