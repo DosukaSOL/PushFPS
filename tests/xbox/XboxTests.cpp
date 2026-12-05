@@ -432,10 +432,11 @@ void webrtcTests() {
         std::sort(sorted.begin(), sorted.end());
         check(sorted == std::vector<std::string>{"chat/chatV1", "control/controlV1", "input/1.0", "message/messageV1"}, "channel labels and protocols as the reference client");
     }
-    check(console.waitFor([&] { return console.control.size() >= 4; }), "control messages arrive");
+    check(console.waitFor([&] { return console.control.size() >= 2; }), "control messages arrive");
     {
         std::lock_guard l(console.mutex);
-        check(console.control.size() >= 2 && console.control[0] == "authorizationRequest" && console.control[1] == "gamepadChanged", "control: authorization, then the pad");
+        check(console.control.size() == 2 && console.control[0] == "authorizationRequest" && console.control[1] == "gamepadChanged",
+              "control: authorization, then pad 0 removed; the add waits (PushPadRegistration)");
     }
     check(console.waitFor([&] { return !console.reports.empty(); }), "the input channel receives the client metadata report");
     {
@@ -462,6 +463,19 @@ void webrtcTests() {
         const auto r = console.reports.empty() ? std::vector<uint8_t>{} : console.reports.back();
         const auto expected = gamepadReport(1, 0, {pad});
         check(r.size() == expected.size() && std::equal(r.begin() + 14, r.end(), expected.begin() + 14) && r[0] == 2, "gamepad report bytes as built");
+    }
+    {
+        std::lock_guard l(console.mutex);
+        check(console.control.size() == 2, "pad 0 is not added again before its delay");
+    }
+    std::this_thread::sleep_for(PushPadRegistration::kDelay + std::chrono::milliseconds(100));
+    session.sendGamepad(pad);
+    check(console.waitFor([&] { return console.control.size() >= 3; }), "pad 0 is added once its delay has passed");
+    session.sendGamepad(pad);
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    {
+        std::lock_guard l(console.mutex);
+        check(console.control.size() == 3 && console.control[2] == "gamepadChanged", "pad 0 added exactly once");
     }
 
     // Console -> client: a vibration report and the server's video size on the input channel.
