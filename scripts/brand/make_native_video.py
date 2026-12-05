@@ -67,9 +67,14 @@ def shot_without_credit_line(name):
 V.shot = shot_without_credit_line
 
 
+# PushFPS Native's own window was photographed on the build machine's desktop: only the window is shown.
+APP_CROP = (8, 0, 1032, 692)
+
+
 @lru_cache(maxsize=None)
 def picture(path):
-    return Image.open(path).convert("RGB")
+    im = Image.open(path).convert("RGB")
+    return im.crop(APP_CROP) if os.path.basename(path) == "V-native-app.png" else im
 
 
 @lru_cache(maxsize=None)
