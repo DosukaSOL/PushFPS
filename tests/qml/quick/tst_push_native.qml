@@ -2,8 +2,8 @@
 // Copyright (C) 2026 DosukaSOL and the PushFPS contributors. Part of PushFPS, a modified version of Veyra.
 //
 // PushFPS 4.7 Native mode: the safety notice comes first, a game with an anti-cheat (here Steam's VAC) can
-// never be installed into, a game with online play needs the player's word to play offline, and a setting
-// changed on the page is written to that game's own file.
+// never be installed into, a game with online play needs the player's word to play offline, a setting
+// changed on the page is written to that game's own file, and the settings shown are the chosen game's own.
 import QtQuick
 import QtTest
 import Veyra
@@ -91,6 +91,23 @@ Item {
             const c = called("install")
             compare(c.length, 1)
             compare(c[0][3], true, "the word is passed on (--offline)")
+        }
+
+        // 4.7.0 read them through `game` in the handler of `selected`, before that binding had followed: every game
+        // showed the settings of the one chosen before it.
+        function test_the_settings_shown_are_the_chosen_games_own() {
+            veyra.pushNative.accepted = true
+            veyra.pushNative.games = [fixture.plain, fixture.installed]
+            tryCompare(page, "selected", fixture.plain.exe, 3000)
+            tryVerify(() => control("native-settings").visible, 3000)
+            compare(control("native-fg").current, "1")
+            verify(!control("native-hdr").checked)
+            page.selected = fixture.installed.exe
+            tryCompare(control("native-fg"), "current", "3", 3000)
+            verify(control("native-hdr").checked, "the installed game's own HDR switch")
+            page.selected = fixture.plain.exe
+            tryCompare(control("native-fg"), "current", "1", 3000)
+            verify(!control("native-hdr").checked)
         }
 
         function test_an_installed_game_can_be_removed_and_set_up() {
