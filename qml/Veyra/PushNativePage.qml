@@ -25,12 +25,14 @@ VPage {
             if (games[i].exe === selected) return games[i]
         return null
     }
-    // The selected game's settings, read again when they change.
+    // The selected game's settings, read again when they change. Read by the selected name, never through `game`:
+    // in a handler of `selected` the binding of `game` may not have followed yet, and the page then showed the
+    // game chosen before (4.7.0).
     property var gs: ({})
     property bool playsOffline: false
     property bool keepOther: false
 
-    function readSettings() { page.gs = (nm && game) ? nm.settings(game.exe) : ({}) }
+    function readSettings() { page.gs = (nm && page.selected.length > 0) ? nm.settings(page.selected) : ({}) }
     onSelectedChanged: { page.playsOffline = false; page.keepOther = false; readSettings() }
     onGamesChanged: {
         if (games.length > 0 && !game) page.selected = games[0].exe
@@ -40,7 +42,7 @@ VPage {
     Connections {
         target: page.nm
         ignoreUnknownSignals: true
-        function onSettingsChanged(exe) { if (page.game && exe === page.game.exe) page.readSettings() }
+        function onSettingsChanged(exe) { if (exe === page.selected) page.readSettings() }
     }
 
     // Slider writes are gathered for a moment: a file per frame of a drag is not needed.
