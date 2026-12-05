@@ -39,12 +39,12 @@ NATIVE = os.environ.get("NATIVE_ROOT") or os.path.join(os.path.dirname(V.ROOT), 
 DURATION = V.DURATION
 
 # Rectangles in the 1600 x 900 PushFPS pictures (x, y, w, h), measured on the V-* shots.
-NAV_NATIVE = (8, 120, 196, 44)        # V-home: the Native mode entry in the sidebar
-NATIVE_NOTICE = (232, 140, 1340, 140) # V-native: the safety notice
-NATIVE_SETTINGS = (232, 520, 1340, 360)
-NATIVE_BLOCKED = (232, 420, 1340, 90) # V-native-vac: the blocked row
-NATIVE_ONLINE = (232, 420, 1340, 110) # V-native-online: the online row and its switch
-SETTINGS_ROW = (420, 150, 1150, 150)  # V-settings-native: PushFPS Native in Components and licences
+NAV_NATIVE = (12, 102, 186, 40)        # V-home: the Native mode entry in the sidebar
+NATIVE_NOTICE = (234, 116, 1332, 101) # V-native: the safety notice
+NATIVE_SETTINGS = (234, 495, 1332, 355)
+NATIVE_BLOCKED = (234, 440, 1332, 88) # V-native-vac: Steam's record and the blocked row
+NATIVE_ONLINE = (234, 440, 1332, 88)  # V-native-online: Steam's record, the online row and its switch
+SETTINGS_ROW = (478, 125, 720, 101)   # V-settings-native: PushFPS Native in Components and licences
 
 
 @lru_cache(maxsize=None)
