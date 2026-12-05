@@ -39,8 +39,9 @@ CREDIT_BOX = (230, 706, 470, 734)
 @lru_cache(maxsize=None)
 def shot_without_credit_line(name):
     im = V45._shot(name).copy()
-    fill = im.getpixel((CREDIT_BOX[0] + 4, CREDIT_BOX[1] - 8))
-    ImageDraw.Draw(im).rectangle(CREDIT_BOX, fill=fill)
+    for box in [CREDIT_BOX] + RUNNER_LINES.get(name, []):
+        fill = im.getpixel((box[0] + 4, box[1] - 6))
+        ImageDraw.Draw(im).rectangle(box, fill=fill)
     return im
 
 
@@ -56,10 +57,14 @@ V.ALSO = [("Lowest latency", "Says what full screen saves"),
           ("Thank you", "eumarcodev and ShyVortex")]
 
 # Rectangles in a 1600 x 900 screenshot (x, y, w, h), measured on the V-* pictures.
-PAD_SWAP = (522, 258, 545, 50)       # V-01-padremap: the swap row
-PAD_LIST = (522, 318, 545, 425)      # V-02-padremap-list: the control rows
+PAD_SWAP = (541, 240, 506, 58)       # V-01-padremap: the swap row
+PAD_LIST = (541, 184, 506, 352)      # V-02-padremap-list: the control rows
 HOME_ROW = (1180, 232, 396, 60)      # V-03-home-padremap: the Controller buttons row
-XBOX_LIST = (522, 318, 545, 425)     # V-04-padremap-xbox: the control rows with Xbox names
+XBOX_LIST = (541, 184, 506, 176)     # V-04-padremap-xbox: the first four rows, with Xbox names
+# The build machine has no graphics card, so V-03's upscaling row says what that machine lacks; that one line
+# is covered with the panel's colour, like the credit line (the rule: nothing that reads as a limit of the
+# program when it is one of the runner).
+RUNNER_LINES = {"V-03-home-padremap": [(1186, 750, 1470, 770)]}
 
 
 # ---------------------------------------------------------------- the drawn controller
@@ -175,7 +180,7 @@ def scene_pad_demo(canvas, t):
 # ---------------------------------------------------------------- the real program
 def scene_pad_window(canvas, t):
     b0, b1 = 16, 24
-    cam = cam_mix(cam_base(), cam_region(500, 96, 600, 650, max_s=1.6),
+    cam = cam_mix(cam_base(), cam_region(515, 100, 575, 560, max_s=1.6),
                   in_out_cubic(at(t, beat(17.0), beat(17.0) + 0.7)))
     enter = out_cubic(at(t, beat(b0), beat(b0) + 0.3))
     leave = at(t, beat(b1) - 0.18, beat(b1))
@@ -207,7 +212,7 @@ def scene_pad_where(canvas, t):
     focus(canvas, cam, HOME_ROW, lit, radius=8, grow=6, blur=5.0, dim=0.36)
     highlight(canvas, cam, HOME_ROW, lit * 0.9, radius=8, grow=6)
     scrim(canvas, cam, enter * (1 - leave))
-    caption(canvas, t, beat(b0) + 0.2, beat(28.2), "In quick setup", "Right under Mouse and keyboard")
+    caption(canvas, t, beat(b0) + 0.2, beat(28.2), "In quick setup", "Change opens the layout, the switch turns it on")
     caption(canvas, t, beat(28.2) + 0.1, beat(b1), "Works with the mouse and keyboard", "Both reach the console together")
 
 
