@@ -32,7 +32,16 @@ VPage {
 
     function readSettings() { page.gs = (nm && game) ? nm.settings(game.exe) : ({}) }
     onSelectedChanged: { page.playsOffline = false; page.keepOther = false; readSettings() }
+    // (Scratch, video only: --scratch-native-select <part of a name> picks that game.)
+    readonly property string scratchSelect: {
+        const a = Qt.application.arguments
+        const i = a.indexOf("--scratch-native-select")
+        return i >= 0 && i + 1 < a.length ? a[i + 1] : ""
+    }
     onGamesChanged: {
+        if (scratchSelect.length > 0)
+            for (let i = 0; i < games.length; ++i)
+                if (games[i].name.indexOf(scratchSelect) >= 0 && page.selected !== games[i].exe) { page.selected = games[i].exe; break }
         if (games.length > 0 && !game) page.selected = games[0].exe
         if (games.length === 0) page.selected = ""
     }

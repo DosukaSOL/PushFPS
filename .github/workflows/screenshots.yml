@@ -75,6 +75,32 @@ jobs:
           & .\pf\Install-PushFPS.ps1 -Gpu NVIDIA -InstallDir D:\pf -NoShortcuts -NoLaunch
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # (Scratch, video only.) PushFPS Native installed beside PushFPS, three demo games and a pretend Steam
+      # library (PushFPS Native's own test fixture), so Native mode has something to show.
+      - name: PushFPS Native demo
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\pf\Install-PushFPS.ps1 -NativeOnly -InstallDir D:\pf
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = 'D:\pf\PushFlowBench.exe'
+          foreach ($g in 'AuroraDrift', 'LumenValley', 'IroncladSkies') {
+            New-Item -ItemType Directory -Force "D:\Games\$g" | Out-Null
+            Copy-Item $exe "D:\Games\$g\$g.exe"
+          }
+          curl.exe -sSL -o fixture.py https://raw.githubusercontent.com/DosukaSOL/PushFPS-Native/main/scripts/make_steam_fixture.py
+          python fixture.py D:\SteamLibrary $exe v42
+          foreach ($g in 'VacGame', 'OnlineToo', 'SinglePlayer', 'MultiOnly') { Rename-Item "D:\SteamLibrary\steamapps\common\$g\PushFlowBench.exe" "$g.exe" }
+          $data = Join-Path $env:LOCALAPPDATA 'PushFPS Native'
+          New-Item -ItemType Directory -Force "$data\games" | Out-Null
+          $list = @('; PushFPS Native app: the games you added.', 'AcceptedSafetyNotice=1',
+                    'Game=D:\Games\AuroraDrift\AuroraDrift.exe', 'Game=D:\Games\LumenValley\LumenValley.exe', 'Game=D:\Games\IroncladSkies\IroncladSkies.exe',
+                    'Game=D:\SteamLibrary\steamapps\common\VacGame\VacGame.exe', 'Game=D:\SteamLibrary\steamapps\common\OnlineToo\OnlineToo.exe')
+          Set-Content -Path "$data\app.ini" -Value $list -Encoding UTF8
+          Set-Content -Path "$data\games\AuroraDrift.exe.ini" -Encoding UTF8 -Value @('FrameGeneration=3', 'Pacing=1', 'NativeHDR=1', 'PaperWhite=240', 'PeakBrightness=1000', 'Highlights=0.60', 'Sharpen=0.35', 'PerformanceOverlay=1')
+          & "D:\pf\native\PushFPS Native.exe" --install D:\Games\AuroraDrift\AuroraDrift.exe | Out-Host
+          & "D:\pf\native\PushFPS Native.exe" --install D:\Games\LumenValley\LumenValley.exe | Out-Host
+          & "D:\pf\native\PushFPS Native.exe" --check D:\SteamLibrary\steamapps\common\VacGame\VacGame.exe --json | Out-Host
+          Get-Content "$data\app.ini" | Out-Host
+
       # The interface is loaded from disk next to the program, so another commit's qml/ can be laid over it.
       # Only what the installed program already offers works behind it (a new preference needs a new build).
       - name: Interface files of another commit (optional)
@@ -308,6 +334,14 @@ jobs:
             # new design in English, 1440 x 900 as they always were. On the home page the three sections whose
             # rows read "Requires an NVIDIA RTX GPU" on this runner (it has no graphics card) are folded: that
             # line is the runner's, not what a reader's PC says.
+            @{ name = 'V-00-warmup'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en') },
+            @{ name = 'V-home'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en', '--pref', 'pushQuickFolded=fg,picture,hud') },
+            @{ name = 'V-native'; size = '1440x900'; args = @('--page', 'native', '--lang', 'en') },
+            @{ name = 'V-native-vac'; size = '1440x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'VacGame') },
+            @{ name = 'V-native-online'; size = '1440x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'OnlineToo') },
+            @{ name = 'V-native-new'; size = '1440x900'; args = @('--page', 'native', '--lang', 'en', '--scratch-native-select', 'IroncladSkies') },
+            @{ name = 'V-settings-native'; size = '1440x900'; args = @('--page', 'set', '--tab', 'comp', '--lang', 'en') },
+            @{ name = 'V-native-app'; nativeApp = $true },
             @{ name = 'R-00-warmup'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en') },
             @{ name = 'R-home'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en', '--pref', 'pushQuickFolded=fg,picture,hud') },
             @{ name = 'R-appearance-light'; size = '1440x900'; args = @('--page', 'home', '--lang', 'en', '--theme', 'light', '--pref', 'pushQuickFolded=fg,picture,hud') },
@@ -347,7 +381,7 @@ jobs:
               [System.IO.File]::WriteAllBytes('D:\pf\logs\pushfps-last-failure.txt', [System.Text.Encoding]::Unicode.GetBytes($note))
               [System.IO.File]::WriteAllText('D:\pf\logs\pushfps-last-session.txt', 'source=xbox size=1920x1080 fg=pushflow_3X_fast nr=1 sr=0 hdr=0')
             }
-            $p = Start-Process D:\pf\PushFPS.exe -ArgumentList $a -PassThru
+            $p = if ($s.nativeApp) { Start-Process "D:\pf\native\PushFPS Native.exe" -PassThru } else { Start-Process D:\pf\PushFPS.exe -ArgumentList $a -PassThru }
             Start-Sleep -Seconds $(if ($s.sender) { 20 } else { 14 })
             $p.Refresh()
             $hwnd = $p.MainWindowHandle
