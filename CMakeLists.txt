@@ -1231,6 +1231,11 @@ target_include_directories(veyra_push_kbm_tests PRIVATE ${CMAKE_CURRENT_SOURCE_D
 add_executable(veyra_push_stream_pad_tests tests/unit/PushStreamPadTests.cpp)
 target_compile_features(veyra_push_stream_pad_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_stream_pad_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# PushFPS 4.6: the time a WASAPI capture input gives its sound (WasapiPacketClock; header only, uses windows.h's types).
+add_executable(veyra_push_wasapi_clock_tests tests/unit/PushWasapiClockTests.cpp)
+target_compile_features(veyra_push_wasapi_clock_tests PRIVATE cxx_std_20)
+target_compile_definitions(veyra_push_wasapi_clock_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+target_include_directories(veyra_push_wasapi_clock_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # PushFPS: how long a PS5 reconnect waits (remoteplay/PushRetryWait.h) and FFmpeg's lines in the log
 # (media/PushLogLimiter.h); both pure, also build with g++.
 add_executable(veyra_push_packet_stamps_tests tests/unit/PushPacketStampsTests.cpp)
