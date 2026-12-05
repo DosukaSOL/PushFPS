@@ -2510,6 +2510,31 @@
     }
    ],
    "needs_hardware": "a capture card fed by lowlat-probe gen, and a phone filming at 240 fps"
+  },
+  {
+   "id": "F96",
+   "what": "A game hitch (a pair of real frames further apart than the content interval) does not hold the learned pair phase high for the pairs after it: what the pair needs because of its own spacing is left out of the readings and of the kept phase, against the steady content interval, not the pair's own",
+   "guards": [
+    {
+     "file": "tests/unit/PushPairPhaseTests.cpp",
+     "ci": "veyra_push_pair_phase_tests",
+     "contains": "the old reading: about a second of pairs held higher"
+    },
+    {
+     "file": "tests/unit/PushPairPhaseTests.cpp",
+     "ci": "veyra_push_pair_phase_tests",
+     "contains": "two in a row are still not a new rate"
+    },
+    {
+     "file": "src/engine/EngineController.cpp",
+     "contains": "LivePairLatency::spacingExcess("
+    },
+    {
+     "file": "src/engine/EngineController.cpp",
+     "contains": "pairSteadyInterval.observe(liveInterval)"
+    }
+   ],
+   "needs_hardware": "a capture card with a console game that misses refreshes (or lowlat-probe gen --hitch-every)"
   }
  ]
 }
