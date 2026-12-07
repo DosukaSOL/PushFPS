@@ -121,6 +121,12 @@ PlayerUiFacade::Frame PlayerUiFacade::poll() {
         pending_.frameGenerationBackend=snapshot.desired.frameGenerationBackend;
         pending_.multiplier=snapshot.desired.multiplier;
         pending_.vfgQuality=snapshot.desired.vfgQuality;pendingFgRevision_=0;
+        // PushFPS: a VFG request made with the performance edition was taken back. It is not asked for again in this run.
+        if(vfgPerfWanted_&&requestedFgBackend_==veyra::engine::FrameGenerationBackend::Vfg){
+            vfgPerfWanted_=false;vfgPerfFailed_=true;
+            veyra::log::warn("vfg-perf","the engine took back a VFG request made with the performance edition; it stays off for this run");
+        }
+        pending_.vfgPerfOptimized=snapshot.desired.vfgPerfOptimized&&vfgPerfWanted_;
         veyra::log::info("ui-fg-rollback",std::format("rejectedRevision={} restoredBackend={} restoredMultiplier={}",
             snapshot.rejectedRevision,int(pending_.frameGenerationBackend),pending_.multiplier));
     }
@@ -140,6 +146,7 @@ bool PlayerUiFacade::applySettings(const veyra::engine::EnhancementSettings& sav
                                   std::optional<veyra::engine::ChainRuntimeOrder> order) {
     auto settings=savedSettings;
     settings.content=veyra::engine::currentContentRate(settings.content);
+    settings.vfgPerfOptimized=vfgPerfWanted_;   // PushFPS: the wish as it stands, never what a preset or session happened to hold
     uint64_t acceptedRevision=0;
     if (!engine_.requestSettings(settings, order,&acceptedRevision)) return false;
     veyra::log::info("ui-settings-request", std::format(

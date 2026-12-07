@@ -45,6 +45,14 @@ public:
     bool applySettings(const veyra::engine::EnhancementSettings& settings,
                        std::optional<veyra::engine::ChainRuntimeOrder> order = std::nullopt);
     veyra::engine::EnhancementSettings pendingSettings() const { return pending_; }
+    // PushFPS: the VFG performance edition (NVIDIA VFG's model run through DirectML, pipeline/VfgAmdDmlBackend.h)
+    // is a wish of its own, off unless switched on. It is no part of a preset or a saved session, so every
+    // settings request carries the wish as it stands (applySettings). When the engine takes a request with it
+    // back, the wish is dropped for this run and vfgPerfFailed says so, so the next change of any setting does
+    // not try the same start again.
+    void setVfgPerfWanted(bool wanted) { vfgPerfWanted_ = wanted; vfgPerfFailed_ = false; }
+    bool vfgPerfWanted() const { return vfgPerfWanted_; }
+    bool vfgPerfFailed() const { return vfgPerfFailed_; }
     void setPending(veyra::engine::EnhancementSettings settings) {
         settings.content=veyra::engine::currentContentRate(settings.content);
         pending_ = std::move(settings);
@@ -126,6 +134,7 @@ private:
     veyra::engine::FrameGenerationBackend requestedFgBackend_=veyra::engine::FrameGenerationBackend::Dlss;
     uint32_t requestedFgMultiplier_=1;
     uint32_t requestedVfgQuality_=1;
+    bool vfgPerfWanted_=false,vfgPerfFailed_=false;
     uint64_t revision_ = 0;
     bool haveLast_ = false;
     std::vector<RecentEntry> recent_;

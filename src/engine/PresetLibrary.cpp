@@ -314,9 +314,17 @@ bool PresetLibrary::load() {
     else if(std::filesystem::exists(autoFgPath))path_=autoFgPath;
     else if(std::filesystem::exists(controlsPath))path_=controlsPath;
     // An .output-controls file later saved with the 「自动」 flag continues as its own .auto-fg sidecar.
+    // PushFPS 4.2 to 4.7 wrote that sidecar and still read the .output-controls file at the next start, so
+    // on a PC that ever saved a preset with the automatic multiplier the two files went their own ways.
+    // The one written last is the library the user saw last: the sidecar is taken unless the other is newer.
     if(path_.wstring().ends_with(L".output-controls")){
         const auto upgradedControls=std::filesystem::path(path_).concat(L".auto-fg");
-        if(std::filesystem::exists(upgradedControls))path_=upgradedControls;
+        if(std::filesystem::exists(upgradedControls)){
+            std::error_code olderError,newerError;
+            const auto controlsTime=std::filesystem::last_write_time(path_,olderError);
+            const auto sidecarTime=std::filesystem::last_write_time(upgradedControls,newerError);
+            if(olderError||newerError||sidecarTime>=controlsTime)path_=upgradedControls;
+        }
     }
     const auto modesPath=std::filesystem::path(path_).concat(L".exclusion-modes");
     if(std::filesystem::exists(directModes))path_=directModes;
@@ -1211,7 +1219,9 @@ bool PresetLibrary::parse(const std::string& data, std::vector<PresetEntry>& out
             if(!(in>>autoFg)||autoFg<0||autoFg>1){error=L"预设库自动倍率字段损坏";return false;}
         }
         if(version>=7&&!(in>>e.fg.vfgQuality)){error=L"预设库 VFG 质量字段损坏";return false;}
-        if(fgBackend<0||fgBackend>(version>=kAmdVfgPresetVersion?9:version>=7?7:3)){error=L"预设库补帧后端无效";return false;}
+        // PushFPS's ids: 7 is PushFlow (in its files since version 7), 8 the engine's AMD VFG (from its
+        // version 32) and 9 the engine's RIFE (from its version 25; 7 in the engine release's own files).
+        if(fgBackend<0||!(fgBackend<=(version>=7?7:3)||(fgBackend==8&&version>=kAmdVfgPresetVersion)||(fgBackend==9&&version>=25))){error=L"预设库补帧后端无效";return false;}
         e.name = wide(name);
         e.note = wide(note);
         e.kind = static_cast<ChainMode>(kind);
@@ -1353,8 +1363,10 @@ bool PresetLibrary::parse(const std::string& data, std::vector<PresetEntry>& out
             if(present){
                 int backend,quality,half,content;
                 if(!(in>>backend>>quality>>half>>content)||half<0||half>1){error=L"预设光流字段损坏";return false;}
-                if(!validContentRate(ContentRate(content))||
-                   (version<24&&ContentRate(content)==ContentRate::Capture60To30Original)){
+                // PushFPS 4.5 to 4.7 saved the original 60 -> 30 mode (6) into files of the older versions
+                // (10 to 22), before the engine release gave it a file version of its own: such a file is a
+                // PushFPS user's own library and is read, never refused.
+                if(!validContentRate(ContentRate(content))){
                     error=L"预设去除重复帧档位与文件版本不匹配"; return false;
                 }
                 PresetFlowSettings f{OpticalFlowBackend(backend),FlowQuality(quality),half!=0,ContentRate(content)};

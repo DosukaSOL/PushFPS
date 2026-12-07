@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstring>
@@ -52,15 +53,6 @@ bool regularFile(const fs::path& path) {
     return !path.empty() && fs::is_regular_file(path, ec);
 }
 
-fs::path envOverrideDir(const wchar_t* name) {
-    std::array<wchar_t, 32768> buf{};
-    const DWORD n = GetEnvironmentVariableW(name, buf.data(), DWORD(buf.size()));
-    if (!n || n >= buf.size()) return {};
-    fs::path p(buf.data());
-    if (!p.is_absolute()) return {};
-    return p.lexically_normal();
-}
-
 fs::path findFirstFile(std::initializer_list<fs::path> candidates) {
     for (const auto& p : candidates) {
         if (regularFile(p)) return p.lexically_normal();
@@ -68,12 +60,7 @@ fs::path findFirstFile(std::initializer_list<fs::path> candidates) {
     return {};
 }
 
-fs::path appVfgDmlDir() { return runtime::applicationRoot() / L"runtime" / L"vfg-dml"; }
-fs::path appNvidiaVfgDir() { return runtime::applicationRoot() / L"runtime" / L"nvidia-vfg"; }
 fs::path appAmdVfgDir() { return runtime::applicationRoot() / L"runtime" / L"amd-vfg"; }
-fs::path userAmdVfgDir() { return runtime::userDataDirectory() / L"components" / L"amd-vfg"; }
-fs::path userRifeDir() { return runtime::userDataDirectory() / L"components" / L"rife"; }
-fs::path appRifeDir() { return runtime::applicationRoot() / L"runtime" / L"rife"; }
 
 constexpr uint64_t alignUp(uint64_t v, uint64_t a) {
     return (v + a - 1u) & ~(a - 1u);
@@ -118,68 +105,28 @@ void transitionBarrier(D3D12_RESOURCE_BARRIER& b, ID3D12Resource* r,
 
 } // namespace
 
+// PushFPS: one ONNX Runtime and one DirectML in the program. The performance edition runs on the pair PushFPS
+// ships for PushFlow (runtime\experimental\pushflow: ONNX Runtime 1.20.1 and DirectML 1.15.4, the DirectML the
+// engine release uses too), both from that one folder, so the files PushFlow has loaded are the files this
+// loads and no second copy of either is ever in the process. The engine release's other places (a folder of its
+// own package, the user's data folder, folders named by environment variables) are not looked in.
+static fs::path pushFlowRuntimeDir() { return runtime::localRuntimeDirectory() / L"pushflow"; }
+
 fs::path VfgAmdDmlBackend::findDirectMlDll() {
-    const auto dmlOv = envOverrideDir(L"VEYRA_VFG_DML_RUNTIME");
-    const auto ov = envOverrideDir(L"VEYRA_AMD_VFG_RUNTIME");
-    const auto vfgDmlApp = appVfgDmlDir();
-    const auto app = appAmdVfgDir();
-    const auto nvVfgApp = appNvidiaVfgDir();
-    const auto usr = userAmdVfgDir();
-    const auto rifeUsr = userRifeDir();
-    const auto rifeApp = appRifeDir();
-    return findFirstFile({
-        dmlOv.empty() ? fs::path{} : dmlOv / L"DirectML.dll",
-        ov.empty() ? fs::path{} : ov / L"DirectML.dll",
-        vfgDmlApp / L"DirectML.dll",
-        app / L"DirectML.dll",
-        nvVfgApp / L"DirectML.dll",
-        usr / L"DirectML.dll",
-        rifeUsr / L"dml-1.15.4" / L"DirectML.dll",
-        rifeUsr / L"DirectML.dll",
-        rifeApp / L"DirectML.dll",
-    });
+    const auto dir = pushFlowRuntimeDir();
+    return regularFile(dir / L"onnxruntime.dll") ? findFirstFile({dir / L"DirectML.dll"}) : fs::path{};
 }
 
 fs::path VfgAmdDmlBackend::findOrtDll() {
-    const auto dmlOv = envOverrideDir(L"VEYRA_VFG_DML_RUNTIME");
-    const auto ov = envOverrideDir(L"VEYRA_AMD_VFG_RUNTIME");
-    const auto vfgDmlApp = appVfgDmlDir();
-    const auto app = appAmdVfgDir();
-    const auto nvVfgApp = appNvidiaVfgDir();
-    const auto usr = userAmdVfgDir();
-    const auto rifeUsr = userRifeDir();
-    const auto rifeApp = appRifeDir();
-    return findFirstFile({
-        dmlOv.empty() ? fs::path{} : dmlOv / L"onnxruntime.dll",
-        ov.empty() ? fs::path{} : ov / L"onnxruntime.dll",
-        vfgDmlApp / L"onnxruntime.dll",
-        app / L"onnxruntime.dll",
-        nvVfgApp / L"onnxruntime.dll",
-        usr / L"onnxruntime.dll",
-        rifeUsr / L"ort-1.24.4" / L"onnxruntime.dll",
-        rifeUsr / L"onnxruntime.dll",
-        rifeApp / L"onnxruntime.dll",
-    });
+    const auto dir = pushFlowRuntimeDir();
+    return regularFile(dir / L"DirectML.dll") ? findFirstFile({dir / L"onnxruntime.dll"}) : fs::path{};
 }
 
 fs::path VfgAmdDmlBackend::findModelDll(const std::wstring& runtimeRoot) {
-    const auto dmlOv = envOverrideDir(L"VEYRA_VFG_DML_RUNTIME");
-    const auto ov = envOverrideDir(L"VEYRA_AMD_VFG_RUNTIME");
-    const auto vfgOv = envOverrideDir(L"VEYRA_VFG_RUNTIME");
-    const auto vfgDmlApp = appVfgDmlDir();
-    const auto app = appAmdVfgDir();
-    const auto nvVfgApp = appNvidiaVfgDir();
-    const auto usr = userAmdVfgDir();
+    // PushFPS: NVIDIA's own VFG file, read where the original VFG path loads it from and nowhere else.
     const auto vfgDir = VfgBackend::runtimeDirectory(runtimeRoot);
     const fs::path rootPath = fs::path(runtimeRoot).is_absolute() ? fs::path(runtimeRoot) : fs::path{};
     return findFirstFile({
-        dmlOv.empty() ? fs::path{} : dmlOv / L"nvVFXVideoFrameGeneration.dll",
-        ov.empty() ? fs::path{} : ov / L"nvVFXVideoFrameGeneration.dll",
-        vfgDmlApp / L"nvVFXVideoFrameGeneration.dll",
-        app / L"nvVFXVideoFrameGeneration.dll",
-        nvVfgApp / L"nvVFXVideoFrameGeneration.dll",
-        usr / L"nvVFXVideoFrameGeneration.dll",
-        vfgOv.empty() ? fs::path{} : vfgOv / L"nvVFXVideoFrameGeneration.dll",
         vfgDir.empty() ? fs::path{} : fs::path(vfgDir) / L"nvVFXVideoFrameGeneration.dll",
         rootPath.empty() ? fs::path{} : rootPath / L"vfg" / L"nvVFXVideoFrameGeneration.dll",
         rootPath.empty() ? fs::path{} : rootPath.parent_path() / L"nvidia-vfg" / L"nvVFXVideoFrameGeneration.dll",
@@ -245,6 +192,9 @@ uint64_t VfgAmdDmlBackend::estimatedVramBytes(uint32_t width, uint32_t height, u
     const uint64_t tensorAndWorkspace = padPixels * 160u + (uint64_t(320) << 20);
     return fullInputs + tensorAndWorkspace;
 }
+
+namespace { std::atomic<bool> softwareRendererAllowed{false}; }
+void VfgAmdDmlBackend::allowSoftwareRendererForTests(bool allow) { softwareRendererAllowed.store(allow); }
 
 #ifdef VEYRA_HAS_VFG_AMD_DML
 
@@ -1158,7 +1108,9 @@ bool VfgAmdDmlBackend::initialize(gfx::D3D12DeviceContext& context,
     shutdown();
 
     // Supported on AMD (0x1002) and NVIDIA (0x10DE) D3D12 adapters.
-    if (context.adapter().vendorId != kAmdVendorId && context.adapter().vendorId != kNvidiaVendorId) {
+    // PushFPS: the build's own test may also run on Windows' software renderer (0x1414), see the header.
+    if (context.adapter().vendorId != kAmdVendorId && context.adapter().vendorId != kNvidiaVendorId &&
+        !(softwareRendererAllowed.load() && context.adapter().vendorId == 0x1414u)) {
         log::error("amd-vfg", std::format(
             "refused unsupported adapter vendor={} ({}): VFG DirectML + HLSL requires AMD (0x1002) or NVIDIA (0x10DE)",
             context.adapter().vendorIdHex,

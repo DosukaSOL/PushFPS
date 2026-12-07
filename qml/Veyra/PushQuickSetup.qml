@@ -1458,6 +1458,11 @@ VGroup {
                 onPicked: id => veyra.vfgQuality = Number(id)
             }
         }
+        // The VFG performance edition (4.8, PushVfgPerfRow.qml): off unless switched on.
+        PushVfgPerfRow {
+            name: "pushfps-vfg-perf"
+            visible: quick.fgPossible && !quick.proPage && veyra.fgBackendName === "vfg"
+        }
         VRow {
             objectName: "pushfps-adaptive-row"
             visible: !quick.proPage   // Professional mode's own list has this switch

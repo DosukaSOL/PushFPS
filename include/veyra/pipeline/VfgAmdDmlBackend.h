@@ -47,6 +47,12 @@ public:
 
     static uint64_t estimatedVramBytes(uint32_t width, uint32_t height, uint32_t flowResolution = 540u, uint32_t quality = 2u);
 
+    // PushFPS: for the build's own test alone. Lets initialize() also run on Windows' software renderer
+    // (Microsoft's vendor id 0x1414), which is all a build machine has, so the whole path (NVIDIA's file read,
+    // the model built, a frame made through DirectML) is run before a release. Never a card of another maker,
+    // and nothing in the program calls it: the engine only routes VFG here on the cards named below.
+    static void allowSoftwareRendererForTests(bool allow);
+
     // Supported on AMD (0x1002) and NVIDIA (0x10DE) D3D12 adapters.
     // Supports R8G8B8A8_UNORM (8-bit SDR) and R10G10B10A2_UNORM (10-bit HDR10),
     // multipliers 2..8, quality 2 = High (FGXEMA32, 540/480/448/416/384p) and

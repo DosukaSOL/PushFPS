@@ -180,7 +180,8 @@ bool PresetStore::parse(const std::string& data,std::vector<UserPreset>& out,std
         if(version>=3&&!(in>>s.videoSrQuality))return false;
         // Retired local FSR4 mode: keep the preset, use RTX Video SR high.
         if(version==20&&s.videoSrQuality==6)s.videoSrQuality=3;
-        if(version>=4){int backend;if(!(in>>backend)||backend<0||backend>(version>=44?9:version>=28?7:version>=25?3:version>=13?2:(version>=6&&version<=7?2:1)))return false;
+        // PushFPS's ids: 7 PushFlow (version 28 on), 8 AMD VFG (44 on), 9 RIFE (39 on).
+        if(version>=4){int backend;if(!(in>>backend)||backend<0||!(backend<=(version>=28?7:version>=25?3:version>=13?2:(version>=6&&version<=7?2:1))||(backend==8&&version>=44)||(backend==9&&version>=39)))return false;
             // Before v8, 1 meant removed FRUC and 2 meant XeSS. New writes use v10.
             s.frameGenerationBackend=version<8
                 ?(backend==2?FrameGenerationBackend::XeSS:FrameGenerationBackend::Dlss)
@@ -246,7 +247,8 @@ bool PresetStore::parse(const std::string& data,std::vector<UserPreset>& out,std
         if(version>=34){int enabled=0;uint32_t target=0;if(!(in>>enabled>>target>>s.dualSrQuality)||enabled<0||enabled>1)return false;s.dualSrEnabled=enabled!=0;s.dualSrTarget=pipeline::SrTarget(target);}
         p.name=wide(n);if(!nameOk(p.name)||std::any_of(out.begin(),out.end(),[&](auto& a){return a.name==p.name;})||nr<0||nr>1||sr<0||sr>1)return false;
         s.nr=nr;s.sr=sr;s.nrPolicy=static_cast<pipeline::NrSizePolicy>(policy);s.flow=static_cast<FlowQuality>(flow);s.content=static_cast<ContentRate>(content);
-        if(version<39&&s.content==ContentRate::Capture60To30Original)return false;
+        // PushFPS 4.5 to 4.7 wrote the original 60 -> 30 mode (6) into files of versions up to 37: read, never refused.
+        if(!validContentRate(s.content))return false;
         if(version>=37&&!readProtection(in,s.exclusion))return false;
         if(version>=38&&!readExclusionModes(in,s.exclusion))return false;
         if(version<40&&(s.videoSrQuality==kVideoSrXess||s.dualSrQuality==kVideoSrXess))return false;

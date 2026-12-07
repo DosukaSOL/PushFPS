@@ -2210,6 +2210,8 @@ VPage {
                                     onPicked: id => veyra.vfgQuality = Number(id)
                                 }
                             }
+                            // The VFG performance edition (4.8, PushVfgPerfRow.qml): off unless switched on.
+                            PushVfgPerfRow { name: "list-vfg-perf"; visible: veyra.fgBackendName === "vfg" }
                             VRow {
                                 label: qsTr("PushFlow 档位")
                                 visible: veyra.fgBackendName === "pushflow"

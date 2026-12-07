@@ -51,6 +51,20 @@ std::string readBytes(const std::filesystem::path& path) {
     std::ifstream file(path, std::ios::binary);
     return std::string(std::istreambuf_iterator<char>(file), {});
 }
+// PushFPS 4.5.1: an unreadable session file is moved aside as "<name>.unreadable-<seconds>". True when such a
+// file holds exactly `bytes`; every file moved aside from `file` is removed, so the next check starts clean.
+bool takeAside(const std::filesystem::path& file, const std::string& bytes) {
+    bool found = false;
+    std::vector<std::filesystem::path> aside;
+    const auto prefix = file.filename().wstring() + L".unreadable-";
+    for (const auto& entry : std::filesystem::directory_iterator(file.parent_path()))
+        if (entry.path().filename().wstring().rfind(prefix, 0) == 0) aside.push_back(entry.path());
+    for (const auto& moved : aside) {
+        found = found || readBytes(moved) == bytes;
+        std::error_code ec; std::filesystem::remove(moved, ec);
+    }
+    return found;
+}
 // A legacy node header used the identical linear payload as list mode.
 // Change only the two mode fields, leaving all original serialized parameters.
 std::string legacyNodeLine(std::string line) {
@@ -149,8 +163,10 @@ __declspec(noinline) void testNodeEditorSession() {
         auto retained = std::make_unique<ChainSession>(*session);
         { std::ofstream file(sidecar, std::ios::binary | std::ios::trunc); file << damagedBytes; }
         ChainSessionStore reader(path);
-        check(!reader.load(*retained) && *retained == *session && !reader.save(*session) &&
-              readBytes(sidecar) == damagedBytes && readBytes(path) == original, __FUNCTION__);
+        // PushFPS 4.5.1: a file that cannot be read is not half-loaded and is never overwritten: it is moved
+        // aside whole under another name (takeAside finds it there and removes it), and the base file is as it was.
+        check(!reader.load(*retained) && *retained == *session && takeAside(sidecar, damagedBytes) &&
+              !std::filesystem::exists(sidecar) && readBytes(path) == original, __FUNCTION__);
         { std::ofstream file(sidecar, std::ios::binary | std::ios::trunc); file << validBytes; }
     }
     { std::ofstream file(sidecar, std::ios::binary | std::ios::trunc); file << validBytes; }
@@ -864,7 +880,8 @@ __declspec(noinline) void testEditorGlobalSettings() {
     const auto retained = std::make_unique<ChainSession>(*invalid);
     { std::ofstream file(draftPath, std::ios::binary | std::ios::trunc); file << bytes << "garbage"; }
     ChainSessionStore corrupt(path);
-    check(!corrupt.load(*invalid) && *invalid == *retained && !corrupt.save(*session),
+    // PushFPS 4.5.1: not half-loaded, kept whole under another name, and saving goes on.
+    check(!corrupt.load(*invalid) && *invalid == *retained && takeAside(draftPath, bytes + "garbage") && corrupt.save(*session),
           "globals: corrupt v3 decode does not partly mutate output");
     std::filesystem::remove(draftPath); std::filesystem::remove(editorPath);
     std::filesystem::remove(presetDraft); std::filesystem::remove(presetEditor);

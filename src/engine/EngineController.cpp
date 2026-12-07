@@ -878,6 +878,9 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
             snapshot_.savedFrameConvertedToSdr = result.convertedToSdr;
         }
         if (snapshot_.failed) return;
+        // PushFPS: a frame taken to read the text on it (ui/PushOcr.h, "pushfps-read-frame") is not a
+        // screenshot anyone asked for: it is read and deleted, and nothing is said about a file.
+        if (std::filesystem::path(result.path).filename().wstring().rfind(L"pushfps-read-", 0) == 0) return;
         if (result.saved) {
             if (!result.secondaryPath.empty()) snapshot_.status = L"SDR 与 HDR 截图已保存：" + result.path;
             else if (result.convertedToSdr) snapshot_.status = L"HDR 截图已转为 SDR 并已保存：" + result.path;

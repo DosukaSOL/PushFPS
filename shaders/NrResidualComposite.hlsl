@@ -153,6 +153,7 @@ float3 PushCapDelta(float3 base,float3 delta,uint more,bool hdr){
         keep=lerp(keep,saturate((PushLinear(pb+limited,hdr)-yb)/dy),blend);
     }
     return delta*keep;
+}
 // HDR BT.2020-domain shadow safety: strictly positive & monotonic even when
 // base + rawDelta <= 0 or total > 1, preventing G/B channel collapse into
 // negative BT.2020 and inter-layer shadow corrosion when stacking NR layers.
