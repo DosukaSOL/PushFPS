@@ -1437,7 +1437,9 @@ Veyra 2.2.0, which brought the virtual camera, Dolby Vision, live translated sub
 UDP with timeshift, and the finer scaling to the window; the quick tour's spotlight and the way a recording is
 cut into parts at a keyframe (4.2) come from it too. PushFPS 4.6 takes the Xbox controller fix, the USB sound
 timing and the virtual camera's safer setup from Veyra 2.2.2, and 4.6.1 the capture sound, Intel recording and
-virtual camera fixes from Veyra 2.2.4. Likely7 is on
+virtual camera fixes from Veyra 2.2.4. PushFPS 4.8 is built on the engine of Veyra 2.2.5: its reworked frame
+timing, the background switch of settings, hitch fill, the DirectML performance edition of VFG and the latency
+profiles. Likely7 is on
 [X](https://x.com/likely2002) and [YouTube](https://www.youtube.com/@Likely7Ai).
 
 ANR frame generation is **[Apex Neural Rendering](https://github.com/apex-compute/ANR)** by
