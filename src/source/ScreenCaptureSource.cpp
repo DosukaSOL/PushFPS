@@ -443,7 +443,7 @@ bool ScreenCaptureSource::open(const SourceOpenDesc& desc){
                 const char* op=window?"CreateForWindow":"CreateForMonitor";
                 if(window&&createHr==E_ACCESSDENIED){
                     log::error("screen",std::format("{} hr=0x{:08X} (STA; target window may be elevated/UIPI-blocked or DRM/protected)",op,uint32_t(createHr)));
-                    throw winrt::hresult_error(createHr,L"无法采集此窗口：目标窗口可能以管理员权限运行（请尝试以管理员身份运行 Veyra），或启用了防截屏 / DRM 保护");
+                    throw winrt::hresult_error(createHr,L"无法采集此窗口：目标窗口可能以管理员权限运行（请尝试以管理员身份运行 PushFPS），或启用了防截屏 / DRM 保护");
                 }
                 check(createHr,op);
             }

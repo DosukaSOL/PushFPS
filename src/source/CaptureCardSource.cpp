@@ -169,11 +169,11 @@ std::wstring captureFailureAdvice(long code) {
     switch (code) {
     case HRESULT_FROM_WIN32(ERROR_NO_SYSTEM_RESOURCES):
         if (const auto pid = otherVeyraPid())
-            return std::format(L"驱动报告系统资源不足。另一个 Veyra（PID {}）可能正在使用采集卡，请关闭后重试。", pid);
+            return std::format(L"驱动报告系统资源不足。另一个 PushFPS（PID {}）可能正在使用采集卡，请关闭后重试。", pid);
         return L"驱动报告系统资源不足。请退出 OBS、Windows 相机或采集卡厂商软件后重试，并检查设备连接和驱动。";
     case HRESULT_FROM_WIN32(ERROR_BUSY):
         if (const auto pid = otherVeyraPid())
-            return std::format(L"设备当前忙。另一个 Veyra（PID {}）可能正在使用采集卡，请关闭后重试。", pid);
+            return std::format(L"设备当前忙。另一个 PushFPS（PID {}）可能正在使用采集卡，请关闭后重试。", pid);
         return L"设备当前忙。请关闭可能正在采集的应用后重试。";
     case HRESULT_FROM_WIN32(ERROR_SHARING_VIOLATION):
         return L"设备当前忙。请关闭可能正在采集的应用后重试。";
@@ -2197,7 +2197,7 @@ bool CaptureCardSource::configureDevice(const SourceOpenDesc& desc) {
         if (result == ERROR_ALREADY_EXISTS) {
             CloseHandle(lease);
             log::warn("capture-device", "this device is reserved by an existing Veyra capture session");
-            error_ = L"另一个 Veyra 采集会话正在使用此设备。请停止原会话中的采集后重试。";
+            error_ = L"另一个 PushFPS 采集会话正在使用此设备。请停止原会话中的采集后重试。";
             return false;
         }
         p.deviceLease = lease;
