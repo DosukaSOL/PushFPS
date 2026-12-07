@@ -146,7 +146,7 @@ DWORD otherVeyraPid() {
         // Skip our own worker subprocesses. Existence of another process only
         // makes contention possible. The device reservation verifies ownership.
         if (entry.th32ProcessID != self && entry.th32ParentProcessID != self
-            && _wcsicmp(entry.szExeFile, L"veyra_qml_ui.exe") == 0) {
+            && _wcsicmp(entry.szExeFile, L"PushFPS.exe") == 0) {
             pid = entry.th32ProcessID;
             break;
         }
@@ -232,7 +232,7 @@ std::wstring deviceLeaseName(std::wstring path) {
     if (path.empty()) return {};
     CharLowerBuffW(path.data(), DWORD(path.size()));
     const auto key = sha256Hex(reinterpret_cast<const uint8_t*>(path.data()), path.size() * sizeof(wchar_t));
-    return key.empty() ? std::wstring{} : L"Local\\Veyra.Capture." + std::wstring(key.begin(), key.end());
+    return key.empty() ? std::wstring{} : L"Local\\PushFPS.Capture." + std::wstring(key.begin(), key.end());
 }
 
 // Legacy qedit interfaces are intentionally declared without obsolete qedit.h,
@@ -2191,12 +2191,12 @@ bool CaptureCardSource::configureDevice(const SourceOpenDesc& desc) {
         const auto result = GetLastError();
         if (!lease) {
             log::warn("capture-device", std::format("could not reserve device error={}", result));
-            setFailure(L"Veyra device reservation", HRESULT_FROM_WIN32(result));
+            setFailure(L"PushFPS device reservation", HRESULT_FROM_WIN32(result));
             return false;
         }
         if (result == ERROR_ALREADY_EXISTS) {
             CloseHandle(lease);
-            log::warn("capture-device", "this device is reserved by an existing Veyra capture session");
+            log::warn("capture-device", "this device is reserved by an existing PushFPS capture session");
             error_ = L"另一个 PushFPS 采集会话正在使用此设备。请停止原会话中的采集后重试。";
             return false;
         }
