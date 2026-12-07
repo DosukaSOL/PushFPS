@@ -448,6 +448,7 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
             pr.display = static_cast<engine::DisplaySync>(std::clamp(saved.value(QStringLiteral("display")).toInt(), 0, 2));
             pr.outputRate = static_cast<engine::OutputRateMode>(std::clamp(saved.value(QStringLiteral("outputRate")).toInt(), 0, 2));
             pr.customFps = std::clamp(saved.value(QStringLiteral("customFps"), 60.0).toDouble(), 1.0, 1000.0);
+            pr.latencyProfile = engine::savedLatencyProfile(saved.value(QStringLiteral("latencyProfile"), 0).toInt());   // balanced unless chosen
             pr.variableRefresh = saved.value(QStringLiteral("vrr")).toBool();
         }
         // PushFPS 2.9.7: smooth frame pacing becomes the default, once. With frame generation the

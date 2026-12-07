@@ -407,6 +407,16 @@ void QmlPlayerBridge::setOutputCustomFps(double value) {
     impl_->presentation.customFps = value;
     applyPresentation();
 }
+// PushFPS 4.8: the engine's latency profile (Veyra 2.2.5). How much room frame generation keeps for a game that
+// drops a frame now and then: balanced (0, the default), lowest delay (1) or smoothest (2).
+int QmlPlayerBridge::latencyProfile() const { return int(impl_->presentation.latencyProfile); }
+void QmlPlayerBridge::setLatencyProfile(int value) {
+    if (value < 0 || value > 2) return;
+    const auto profile = engine::savedLatencyProfile(value);
+    if (impl_->presentation.latencyProfile == profile) return;
+    impl_->presentation.latencyProfile = profile;
+    applyPresentation();
+}
 bool QmlPlayerBridge::presentationOwned() const { return impl_->snapshot.presentationProviderOwned; }
 QString QmlPlayerBridge::presentationStatus() const { return uiText(impl_->snapshot.presentationStatus); }
 void QmlPlayerBridge::applyPresentation() {
@@ -414,10 +424,10 @@ void QmlPlayerBridge::applyPresentation() {
     if (!p.valid()) return;
     impl_->engine.requestPresentation(p);
     impl_->prefs[QStringLiteral("presentation")] = QVariantMap{
-        {"lowQueue", p.enabled}, {"nvidiaLowLatency",int(p.nvidiaLowLatency)}, {"display", int(p.display)}, {"outputRate", int(p.outputRate)}, {"customFps", p.customFps}, {"vrr", p.variableRefresh}};
+        {"lowQueue", p.enabled}, {"nvidiaLowLatency",int(p.nvidiaLowLatency)}, {"display", int(p.display)}, {"outputRate", int(p.outputRate)}, {"customFps", p.customFps}, {"vrr", p.variableRefresh}, {"latencyProfile", int(p.latencyProfile)}};
     if (!impl_->savePrefs()) veyra::log::warn("ui-prefs", "presentation settings not saved");
-    veyra::log::info("ui-presentation", std::format("lowQueue={} nvidiaLowLatency={} display={} outputRate={} customFps={:.3f} variableRefresh={}",
-        p.enabled, int(p.nvidiaLowLatency), int(p.display), int(p.outputRate), p.customFps, p.variableRefresh));
+    veyra::log::info("ui-presentation", std::format("lowQueue={} nvidiaLowLatency={} display={} outputRate={} customFps={:.3f} variableRefresh={} latencyProfile={}",
+        p.enabled, int(p.nvidiaLowLatency), int(p.display), int(p.outputRate), p.customFps, p.variableRefresh, int(p.latencyProfile)));
     emit presentationChanged();
     emit settingsChanged();
     emit perfChanged();
