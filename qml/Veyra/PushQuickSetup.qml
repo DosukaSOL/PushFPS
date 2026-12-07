@@ -1463,6 +1463,11 @@ VGroup {
             name: "pushfps-vfg-perf"
             visible: quick.fgPossible && !quick.proPage && veyra.fgBackendName === "vfg"
         }
+        // Hitch fill (4.8, PushHitchFillRow.qml): off unless switched on.
+        PushHitchFillRow {
+            name: "pushfps-hitch-fill"
+            visible: quick.fgPossible && !quick.proPage && veyra.fgBackendName === "vfg"
+        }
         VRow {
             objectName: "pushfps-adaptive-row"
             visible: !quick.proPage   // Professional mode's own list has this switch

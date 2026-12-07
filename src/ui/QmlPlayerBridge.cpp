@@ -218,6 +218,7 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
     applyPreference(QStringLiteral("pushCrosshairHold"));
     // The VFG performance edition: known before the session below is restored, so the restore asks for it.
     impl_->facade.setVfgPerfWanted(impl_->prefBool("pushVfgPerf", false) && !pushflow2::emergencyOff());
+    impl_->facade.setHitchFillWanted(impl_->prefBool("pushHitchFill", false) && !pushflow2::emergencyOff());
     applyPreference(QStringLiteral("pushSubtitleHold"));
     // 3.2.3, once: until then a card scene muted the game by writing the mixer's own mute, and closing
     // PushFPS on a card left it on. Every later recording, comparison clip, replay and stream was then

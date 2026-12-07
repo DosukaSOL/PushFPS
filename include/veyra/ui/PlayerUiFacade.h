@@ -53,6 +53,11 @@ public:
     void setVfgPerfWanted(bool wanted) { vfgPerfWanted_ = wanted; vfgPerfFailed_ = false; }
     bool vfgPerfWanted() const { return vfgPerfWanted_; }
     bool vfgPerfFailed() const { return vfgPerfFailed_; }
+    // PushFPS: hitch fill (the engine's fgSmooth: one more generated frame for a pair of real frames a game hitch
+    // stretched) is a wish of its own too, off unless switched on, carried by every settings request. The engine
+    // acts on it only for NVIDIA VFG at 2X on a capture card with duplicate removal at 60 -> 30.
+    void setHitchFillWanted(bool wanted) { hitchFillWanted_ = wanted; }
+    bool hitchFillWanted() const { return hitchFillWanted_; }
     void setPending(veyra::engine::EnhancementSettings settings) {
         settings.content=veyra::engine::currentContentRate(settings.content);
         pending_ = std::move(settings);
@@ -134,7 +139,7 @@ private:
     veyra::engine::FrameGenerationBackend requestedFgBackend_=veyra::engine::FrameGenerationBackend::Dlss;
     uint32_t requestedFgMultiplier_=1;
     uint32_t requestedVfgQuality_=1;
-    bool vfgPerfWanted_=false,vfgPerfFailed_=false;
+    bool vfgPerfWanted_=false,vfgPerfFailed_=false,hitchFillWanted_=false;
     uint64_t revision_ = 0;
     bool haveLast_ = false;
     std::vector<RecentEntry> recent_;

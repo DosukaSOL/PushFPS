@@ -2807,6 +2807,31 @@
     }
    ],
    "needs_hardware": "an NVIDIA RTX card with VFG installed, at 3X or 4X on Medium and High"
+  },
+  {
+   "id": "F108",
+   "what": "Hitch fill (4.8, the engine's extra generated frame for a pair of real frames a game hitch stretched): off unless switched on, carried by every settings request, and its row says when the engine acts on it (NVIDIA VFG at 2X with duplicate removal at 60 -> 30)",
+   "guards": [
+    {
+     "file": "tests/qml/quick/tst_push_vfg_perf.qml",
+     "ci": "tst_push_vfg_perf",
+     "contains": "function test_hitch_fill_is_off_unless_switched_on_and_says_when_it_acts()"
+    },
+    {
+     "file": "src/ui/PlayerUiFacade.cpp",
+     "contains": "settings.fgSmooth=hitchFillWanted_;"
+    },
+    {
+     "file": "include/veyra/engine/EnhancementSettings.h",
+     "contains": "bool fgSmooth=false;"
+    },
+    {
+     "file": "tests/unit/LivePresentationTimingTests.cpp",
+     "ci": "veyra_live_timing_tests",
+     "contains": "CudaSliceGuard::holdUntil"
+    }
+   ],
+   "needs_hardware": "an NVIDIA RTX card and a 30 FPS console game through a capture card at 60 -> 30 with VFG at 2X"
   }
 ]
 }
