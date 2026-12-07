@@ -7507,6 +7507,24 @@
    "ru": "PS5 получает звук с микрофона этого компьютера."
   },
   {
+   "zh": "PS5 正在显示不允许串流的内容（例如影视应用或受保护的画面），返回游戏后画面会恢复。",
+   "src": "src/source/RemotePlaySessionSource.cpp",
+   "zh-TW": "PS5 正在顯示不允許串流的內容（例如影視應用程式或受保護的畫面），返回遊戲後畫面會恢復。",
+   "en": "The PS5 is showing something it does not stream (a film app or a protected screen, for example). The picture comes back when you return to the game.",
+   "ja": "PS5 がストリーミングできない内容（映像アプリや保護された画面など）を表示しています。ゲームに戻ると映像が復帰します。",
+   "ko": "PS5가 스트리밍할 수 없는 내용(영상 앱이나 보호된 화면 등)을 표시하고 있습니다. 게임으로 돌아가면 화면이 복구됩니다.",
+   "nl": "De PS5 toont iets wat hij niet streamt (bijvoorbeeld een film-app of een beveiligd scherm). Het beeld komt terug zodra u teruggaat naar de game.",
+   "de": "Die PS5 zeigt etwas, das sie nicht streamt (zum Beispiel eine Film-App oder einen geschützten Bildschirm). Das Bild kommt zurück, sobald Sie zum Spiel zurückkehren.",
+   "es": "La PS5 está mostrando algo que no transmite (por ejemplo, una app de vídeo o una pantalla protegida). La imagen vuelve cuando regreses al juego.",
+   "fr": "La PS5 affiche un contenu qu'elle ne diffuse pas (une application vidéo ou un écran protégé, par exemple). L'image revient quand vous retournez au jeu.",
+   "it": "La PS5 sta mostrando qualcosa che non trasmette (per esempio un'app video o una schermata protetta). L'immagine torna quando rientri nel gioco.",
+   "pt-BR": "O PS5 está mostrando algo que ele não transmite (por exemplo, um app de vídeo ou uma tela protegida). A imagem volta quando você retornar ao jogo.",
+   "tr": "PS5, yayınlamadığı bir içerik gösteriyor (örneğin bir film uygulaması veya korumalı bir ekran). Oyuna döndüğünüzde görüntü geri gelir.",
+   "ar": "يعرض PS5 محتوى لا يبثّه (مثل تطبيق أفلام أو شاشة محمية). تعود الصورة عند رجوعك إلى اللعبة.",
+   "pl": "PS5 pokazuje coś, czego nie przesyła (na przykład aplikację filmową lub chroniony ekran). Obraz wróci po powrocie do gry.",
+   "ru": "PS5 показывает то, что не транслируется (например, видеоприложение или защищённый экран). Изображение вернётся, когда вы вернётесь в игру."
+  },
+  {
    "zh": "PS5 正在释放上一个串流会话，等待后自动重试（{}/3）…",
    "src": "src/source/RemotePlaySessionSource.cpp",
    "zh-TW": "PS5 正在釋放上一個串流會話，等待後自動重試（{}/3）…",
