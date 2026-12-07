@@ -16,7 +16,9 @@ cbuffer Params:register(b0){
     float fineMaxChroma;float fineShadows;float fineMidtones;float fineHighlights;
     float fineTone;float fineTexture;float fineClarity;float fineRadius;
     float fineDarkHalo;float fineBrightHalo;
-    float2 pushPad;         // (the engine's block ends at 56 floats; a float4 starts on a 16-byte boundary)
+    // The engine's block is 56 floats (bytes 0..223), so PushFPS's four start on a 16-byte boundary at
+    // float 56 = engine::kPushShapeConstantOffset. Never put anything between: it would move them past
+    // the root constants the pass is created with (kNrResidualConstantCount).
     float4 pushShapeParams; // PushFPS fine-tuning (pipeline/PushEnhanceShape.h): zeros = off, see PushShapeDelta below
 }
 
