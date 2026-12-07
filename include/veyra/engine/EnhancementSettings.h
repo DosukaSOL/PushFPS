@@ -663,7 +663,9 @@ struct EnhancementSettings {
     // UI "性能优化版": runs VFG on the DirectML + HLSL engine with 3X-8X backbone
     // caching and native unpatched flow resolution scaling. Default ON; toggleable
     // on NVIDIA (OFF reverts to native CUDA VFG), locked ON on AMD GPUs.
-    bool vfgPerfOptimized=true;
+    // PushFPS: off unless switched on. The engine release starts NVIDIA VFG's Medium and High on its DirectML path;
+    // that path needs runtime files (runtime\vfg-dml) the package PushFPS installs does not have yet.
+    bool vfgPerfOptimized=false;
     // UI "自适应倍率" (engine/AdaptiveFgMultiplier.h, from PushFPS): the multiplier is a
     // ceiling and each source pair uses the one whose output lands closest to the target.
     // Changes only the per-pair multiplier, never the graph, so the configuration

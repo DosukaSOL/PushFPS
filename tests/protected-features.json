@@ -70,7 +70,7 @@
     },
     {
      "file": "src/pipeline/EnhanceGraph.cpp",
-     "contains": "amfFrcActive() || pushFlowActive() ||"
+     "contains": "rifeActive() || pushFlowActive() ||"
     },
     {
      "file": "tests/qml/quick/tst_push_optimize.qml",
@@ -1741,7 +1741,7 @@
     },
     {
      "file": "include/veyra/engine/EnhancementSettings.h",
-     "contains": "backend!=FrameGenerationBackend::Vfg&&backend!=FrameGenerationBackend::AmdFrc&&backend!=FrameGenerationBackend::PushFlow"
+     "contains": "backend!=FrameGenerationBackend::AmdFrc&&backend!=FrameGenerationBackend::PushFlow&&"
     }
    ]
   },
@@ -1825,7 +1825,7 @@
     },
     {
      "file": "src/pipeline/EnhanceGraph.cpp",
-     "contains": "return overlay_?overlay_->input(parity):subtitles_?subtitles_->input(parity):videoFrame_[parity].Get();"
+     "contains": "return overlay_?overlay_->input(parity):subtitles_?subtitles_->input(parity):fgInput(parity);"
     },
     {
      "file": "tests/integration/PushGpuTests.cpp",
@@ -1867,7 +1867,7 @@
     },
     {
      "file": "src/pipeline/EnhanceGraph.cpp",
-     "contains": "fe.hdr=hdr10Output();fe.backbuffer=colour;"
+     "contains": "fe.hdr=hdr10Output();fe.backbuffer=fgFrame;"
     },
     {
      "file": "tests/qml/quick/tst_push_quick_setup.qml",
@@ -2513,7 +2513,7 @@
   },
   {
    "id": "F96",
-   "what": "A game hitch (a pair of real frames further apart than the content interval) does not hold the learned pair phase high for the pairs after it: what the pair needs because of its own spacing is left out of the readings and of the kept phase, against the steady content interval, not the pair's own",
+   "what": "The rule that takes a game hitch's own spacing out of the learned pair phase (LivePairLatency::spacingExcess, LiveSteadyInterval) holds as a pure rule. Since 4.8 the engine's pacing is the engine release 2.2.5's, which learns a stretched pair like any other and bounds the phase with its own cap; the rule is kept with its test for when it is wired in again",
    "guards": [
     {
      "file": "tests/unit/PushPairPhaseTests.cpp",
@@ -2526,12 +2526,8 @@
      "contains": "two in a row are still not a new rate"
     },
     {
-     "file": "src/engine/EngineController.cpp",
-     "contains": "LivePairLatency::spacingExcess("
-    },
-    {
-     "file": "src/engine/EngineController.cpp",
-     "contains": "pairSteadyInterval.observe(liveInterval)"
+     "file": "include/veyra/engine/LivePairLatency.h",
+     "contains": "static int64_t spacingExcess("
     }
    ],
    "needs_hardware": "a capture card with a console game that misses refreshes (or lowlat-probe gen --hitch-every)"
@@ -2638,7 +2634,7 @@
     },
     {
      "file": "src/source/CaptureCardSource.cpp",
-     "contains": "if(!p.audioSession&&!p.vendorAudio){"
+     "contains": "if(!p.audioSession)p.audioRecovery.disable();"
     }
    ],
    "needs_hardware": "a capture card whose DirectShow sound input stalls, or HDMI passthrough to a receiver"
@@ -2697,7 +2693,7 @@
    "guards": [
     {
      "file": "src/source/ScreenCaptureSource.cpp",
-     "contains": "made=createCaptureItemOnSta(window,monitor,p.item);"
+     "contains": "createCaptureItemOnSta(window,monitor,agileItem,createHr);"
     }
    ],
    "needs_hardware": "Windows with a window whose capture item is refused on a multithreaded apartment"
