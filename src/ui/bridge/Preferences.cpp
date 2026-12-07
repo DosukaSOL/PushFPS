@@ -1429,9 +1429,9 @@ QString QmlPlayerBridge::fileThumbnailId(const QString& path, double seconds) co
 
 QString QmlPlayerBridge::capturePreviewUrl() const {
     const auto& s = impl_->snapshot;
-    if (!s.running || s.posterRgba.empty() || !s.posterWidth || !s.posterHeight) return {};
+    if (!s.running || !s.posterRgba || s.posterRgba->empty() || !s.posterWidth || !s.posterHeight) return {};
     if (impl_->posterSession != s.sessionId || impl_->posterUrl.isEmpty()) {
-        const QImage image(s.posterRgba.data(), int(s.posterWidth), int(s.posterHeight), int(s.posterWidth * 4),
+        const QImage image(s.posterRgba->data(), int(s.posterWidth), int(s.posterHeight), int(s.posterWidth * 4),
                            QImage::Format_RGBA8888);
         QByteArray png;
         QBuffer buffer(&png);
