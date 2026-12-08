@@ -120,6 +120,9 @@ that, PushFPS adds what console players need:
 | **Lip sync by hand** | Move the sound earlier or later in steps of 10 ms on top of automatic sync, for the delay your capture card, screen or headphones add |
 | **Choose before you record** | Click Record and pick horizontal or vertical, fill or fit, the size (4K, 1440p, 1080p) and the quality, and see the bitrate before it starts |
 | **Adaptive multiplier** | Follows the game when its frame rate drops, so the output stays even |
+| **Hitch fill** | With NVIDIA VFG at 2X and 60 → 30, adds a frame where a game hitch stretched a pair, so the hitch is hidden (a little more delay) |
+| **VFG performance edition** | NVIDIA VFG's model run through DirectML on NVIDIA cards; from 3X up it reuses what it has worked out, so high multipliers ask less of the card. No extra download |
+| **Latency profile** | Balanced, lowest delay or smoothest: how much the timing may wait to keep frames even |
 | **Game presets** | GTA VI and other layouts in one click, with the minimap and HUD kept sharp. Save your own and share them as a code |
 | **Automatic HUD detection** | Watches your game for a few seconds and finds the minimap, health and ammo, so they are never interpolated. Correct the boxes by dragging them |
 | **Before/after comparison clips** | Records a clip of the console's own frame rate against PushFPS in four layouts: split screen, side by side, vertical 9:16 for TikTok, Shorts and Reels, or Reveal, where a line sweeps across the whole picture and uncovers PushFPS. From 10 seconds to 2 minutes or until you stop it, each side labelled with its frame rate; picture quality up to near lossless, split and reveal clips at up to 4K |
