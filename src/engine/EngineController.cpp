@@ -5000,7 +5000,12 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                         const auto lastGenerated=firstForecast>0?firstForecast:pipeline::FrameBatch::interpolate(a,batch.b100ns,pairFgMultiplier-1,pairFgMultiplier);
                         // A warmingHistory (SceneCut / history-reseed) evaluation outputs ZERO
                         // generated frames; it only needs to finish before real frame B is due (#481).
-                        const auto targetPts=warmingHistory?batch.b100ns:lastGenerated;
+                        // PushFPS, Predict: B is shown before the pair is worked on and the pair waits only
+                        // for its own processing (pairDelay above), so B's deadline is about now and a warming
+                        // pair measured against it is always turned away; turned away, the next pair is warming
+                        // again, and Predict never made a forecast again (4.8.0's first release builds). Its
+                        // pairs are measured against their first forecast, warming or not, as in 4.7.1.
+                        const auto targetPts=(warmingHistory&&!predictPair)?batch.b100ns:lastGenerated;
                         const auto now=host100ns();
                         const double elapsed=elapsedMs(processStart);
                         const auto earliest=now+fgBudget.requiredDeadlineLead(now,elapsed,presentP95,warmingHistory,captureQueuedGpuMs);
