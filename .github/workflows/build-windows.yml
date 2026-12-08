@@ -822,7 +822,7 @@ jobs:
       # Windows' software renderer only: this says the path works, nothing about a real card's speed.
       - name: VFG performance edition in the installed PushFPS (software renderer)
         if: ${{ !cancelled() && steps.buildexe.outcome == 'success' }}
-        timeout-minutes: 30
+        timeout-minutes: 60
         run: |
           cmake --build $env:BUILD --target veyra_push_vfg_perf_tests --parallel
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::veyra_push_vfg_perf_tests did not build"; exit 1 }
@@ -832,8 +832,38 @@ jobs:
           Copy-Item $exe.FullName D:\pf-install\veyra_push_vfg_perf_tests.exe
           & D:\pf-install\veyra_push_vfg_perf_tests.exe 2>&1 | Out-Host
           $code = $LASTEXITCODE
-          Remove-Item D:\pf-install\veyra_push_vfg_perf_tests.exe -ErrorAction SilentlyContinue
           Write-Host "veyra_push_vfg_perf_tests exit $code"
+          # Diagnosis (temporary): the same at Veyra's own test size, then both with the ONNX Runtime and
+          # DirectML of Veyra 2.2.5's runtime\vfg-dml in place of PushFlow's, put back afterwards.
+          Write-Host "=== diagnosis: 640x360 at 384p with PushFlow's ONNX Runtime"
+          & D:\pf-install\veyra_push_vfg_perf_tests.exe 640 360 384 2>&1 | Out-Host
+          Write-Host "diagnosis 640x360 exit $LASTEXITCODE"
+          $env:GH_TOKEN = '${{ github.token }}'
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\v225" | Out-Null
+          gh release download v2.2.5 -R Likely7/Veyra-NRVideo -p '*NVIDIA*portable*.zip' -D "$env:RUNNER_TEMP\v225" 2>&1 | Out-Host
+          $zip = Get-ChildItem "$env:RUNNER_TEMP\v225" -Filter *.zip | Select-Object -First 1
+          if ($zip) {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $archive = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
+            $dml = "$env:RUNNER_TEMP\v225\vfg-dml"; New-Item -ItemType Directory -Force $dml | Out-Null
+            foreach ($e in $archive.Entries) { if ($e.FullName -match 'vfg-dml[/\\]' -and $e.Name -match '\.dll$') { Write-Host "vfg-dml entry: $($e.FullName) $($e.Length)"; [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, (Join-Path $dml $e.Name), $true) } }
+            $archive.Dispose()
+            Get-ChildItem $dml | ForEach-Object { "{0}`t{1}`t{2}" -f $_.Name, $_.Length, $_.VersionInfo.FileVersion } | Out-Host
+            $pf = 'D:\pf-install\runtime\experimental\pushflow'
+            if ((Test-Path "$dml\onnxruntime.dll") -and (Test-Path "$dml\DirectML.dll")) {
+              New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\pf-keep" | Out-Null
+              Copy-Item "$pf\onnxruntime.dll","$pf\DirectML.dll" "$env:RUNNER_TEMP\pf-keep\"
+              Copy-Item "$dml\onnxruntime.dll","$dml\DirectML.dll" $pf -Force
+              Write-Host "=== diagnosis: 384x216 at 540p with Veyra 2.2.5's ONNX Runtime"
+              & D:\pf-install\veyra_push_vfg_perf_tests.exe 2>&1 | Out-Host
+              Write-Host "diagnosis ort-2.2.5 default exit $LASTEXITCODE"
+              Write-Host "=== diagnosis: 640x360 at 384p with Veyra 2.2.5's ONNX Runtime"
+              & D:\pf-install\veyra_push_vfg_perf_tests.exe 640 360 384 2>&1 | Out-Host
+              Write-Host "diagnosis ort-2.2.5 640x360 exit $LASTEXITCODE"
+              Copy-Item "$env:RUNNER_TEMP\pf-keep\onnxruntime.dll","$env:RUNNER_TEMP\pf-keep\DirectML.dll" $pf -Force
+            } else { Write-Host "diagnosis: no vfg-dml DLLs in the package" }
+          } else { Write-Host "diagnosis: Veyra 2.2.5's package was not downloaded" }
+          Remove-Item D:\pf-install\veyra_push_vfg_perf_tests.exe -ErrorAction SilentlyContinue
           if ($code -ne 0) { exit 1 }
 
       # Corresponding source of the streaming libraries compiled into PushFPS.exe: Chiaki-ng with

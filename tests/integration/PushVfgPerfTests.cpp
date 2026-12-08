@@ -29,6 +29,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <cwctype>
 #include <filesystem>
@@ -88,7 +89,7 @@ double meanLevel(const uint8_t* a, unsigned w, unsigned h, UINT pitch) {
 std::wstring lower(std::wstring text) { for (auto& c : text) c = wchar_t(towlower(c)); return text; }
 } // namespace
 
-int wmain() {
+int wmain(int argc, wchar_t** argv) {
     namespace fs = std::filesystem;
     using Backend = pipeline::VfgAmdDmlBackend;
     const std::wstring runtimeRoot = runtime::localRuntimeDirectory().wstring();
@@ -119,8 +120,11 @@ int wmain() {
     gfx::CommandSlotRing ring;
     if (!ring.initialize(context.device(), context.directQueue(), context.fence(), context.fenceEvent(), 6, status)) { std::printf("FAIL command ring\n"); return 1; }
 
-    // 3. Two pictures: a red box over a soft gradient, 36 pixels further right in the second.
-    const unsigned w = 384, h = 216, multiplier = 3, made = multiplier - 1;
+    // 3. Two pictures: a textured red box over a textured background, 36 pixels further right in the
+    // second. Size and flow size can be given (w h flow); 384 x 216 at 540 unless given.
+    const unsigned w = argc > 2 ? unsigned(_wtoi(argv[1])) : 384u, h = argc > 2 ? unsigned(_wtoi(argv[2])) : 216u;
+    const unsigned flowRes = argc > 3 ? unsigned(_wtoi(argv[3])) : 540u, multiplier = 3, made = multiplier - 1;
+    std::printf("INFO pictures %ux%u, flow %up\n", w, h, flowRes);
     const DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM;
     std::array<Microsoft::WRL::ComPtr<ID3D12Resource>, 2> inputs;
     for (auto& texture : inputs) texture = pipeline::makeTexture(context.device(), w, h, format, false);
@@ -144,10 +148,13 @@ int wmain() {
         for (unsigned y = 0; y < h; ++y)
             for (unsigned x = 0; x < w; ++x) {
                 const bool box = x >= left && x < left + w / 8 && y >= h / 3 && y < 2 * h / 3;
+                // Texture that moves with what it belongs to: the box's own, the background's own.
+                const unsigned tx = box ? x - left : x;
+                const unsigned grain = ((tx * 73856093u) ^ (y * 19349663u) ^ (box ? 0x5bd1e995u : 0u)) % 24u;
                 uint8_t* px = source + p * bytes + size_t(y) * pitch + size_t(x) * 4u;
-                px[0] = uint8_t(box ? 235u : 16u);
-                px[1] = uint8_t(16u + x * 40u / w);
-                px[2] = uint8_t(24u + y * 40u / h);
+                px[0] = uint8_t(box ? 220u + grain / 2u : 16u + grain / 3u);
+                px[1] = uint8_t(16u + x * 40u / w + grain);
+                px[2] = uint8_t(24u + y * 40u / h + grain);
                 px[3] = 255;
             }
         centre[p] = boxCentre(source + p * bytes, w, h, pitch);
@@ -172,7 +179,7 @@ int wmain() {
         char label[160];
         Backend backend;
         const auto started = std::chrono::steady_clock::now();
-        const bool ok = backend.initialize(context, ring.queue(), runtimeRoot, w, h, format, multiplier, 540u, quality);
+        const bool ok = backend.initialize(context, ring.queue(), runtimeRoot, w, h, format, multiplier, flowRes, quality);
         const double startMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
         std::snprintf(label, sizeof label, "%s: the model starts on ONNX Runtime 1.20 with DirectML", tier);
         check(ok && backend.created() && !backend.failed(), label);

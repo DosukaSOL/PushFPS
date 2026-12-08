@@ -1426,6 +1426,8 @@ target_include_directories(veyra_push_half_rate_tests PRIVATE ${CMAKE_CURRENT_SO
 add_executable(veyra_push_dolby_vision_tests tests/unit/PushDolbyVisionTests.cpp)
 target_compile_features(veyra_push_dolby_vision_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_dolby_vision_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# DoviCm4.h (Veyra 2.2.5) calls std::max; the test includes <windows.h> through the engine's headers.
+target_compile_definitions(veyra_push_dolby_vision_tests PRIVATE NOMINMAX)
 # PushFPS: may a display's reported peak scale the HDR tone curve (gfx/PushDisplayPeak.h, pure; also builds with g++).
 add_executable(veyra_push_display_peak_tests tests/unit/PushDisplayPeakTests.cpp)
 target_compile_features(veyra_push_display_peak_tests PRIVATE cxx_std_20)
