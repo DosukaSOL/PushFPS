@@ -30,6 +30,22 @@ Rectangle {
     property bool controlsShown: true
     Timer { id: hide; interval: 2500; running: root.visible; onTriggered: root.controlsShown = false }
     onVisibleChanged: if (visible) { controlsShown = true; hide.restart() }
+    // Only the mouse really moving shows them. A notification (the desktop's, Steam's) that comes up over
+    // the picture takes the pointer from the window, and when it goes the window is told where the pointer
+    // is again: a position event with no movement, which used to bring the controls and the arrow back for
+    // 2.5 s while nobody had touched the mouse. So an event counts only when the pointer is somewhere else
+    // than where it was last counted, and while hidden only from kStill pixels away (a scaled screen or a
+    // resting hand can report a pixel without anyone moving it); a slow move still adds up to that.
+    readonly property int kStill: 3
+    property real pointerX: NaN
+    property real pointerY: NaN
+    function pointerAt(x, y) {
+        const d = Math.abs(x - pointerX) + Math.abs(y - pointerY)  // NaN the first time: counts as moved
+        if (d === 0 || (!controlsShown && d < kStill)) return
+        pointerX = x; pointerY = y
+        controlsShown = true
+        hide.restart()
+    }
     // Under the picture (z -1): the picture takes no input, so presses and movement still come here, while
     // what stands on the picture and does take input (the latency readout, PushLatencyBadge.qml) gets its
     // own presses, so it can be dragged and double-clicked here too.
@@ -39,7 +55,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton
-        onPositionChanged: { root.controlsShown = true; hide.restart() }
+        onPositionChanged: mouse => root.pointerAt(mouse.x, mouse.y)
         onDoubleClicked: root.requestFullscreen()
         cursorShape: root.controlsShown ? Qt.ArrowCursor : Qt.BlankCursor
     }
