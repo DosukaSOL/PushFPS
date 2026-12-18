@@ -15,6 +15,7 @@
 //   PushFPS --screenshot <png> [--page home|pro|min|set] [--lang <code>]
 #include "MacActivity.h"
 #include "AppController.h"
+#include "AwakeGuard.h"
 #include "FrameView.h"
 #include "Settings.h"
 #include "TestPattern.h"
@@ -576,6 +577,9 @@ int main(int argc, char** argv) {
     AppController controller(&qml, &translator, startPage);
     if (cli.isSet(lang)) translator.load(cli.value(lang));  // a one-off choice, not saved
     qml.rootContext()->setContextProperty(QStringLiteral("app"), &controller);
+    // The screen stays on while a picture plays (the Windows build's PlaybackPowerGuard).
+    pushfps::AwakeGuard awake;
+    QObject::connect(&controller, &AppController::runningChanged, &awake, [&] { awake.update(controller.running()); });
     qml.addImageProvider(QStringLiteral("pushfps-frame"), new NewestFrameProvider(controller));
     // What the interface parts shared with the Windows build read as `veyra` (VeyraShim.h).
     VeyraShim shim(&controller);
