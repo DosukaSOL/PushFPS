@@ -22865,7 +22865,7 @@
    "zh": "去色带",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "去色帶",
-   "en": "Smooth banding",
+   "en": "Band smoothing",
    "ja": "バンディング除去",
    "ko": "밴딩 제거",
    "nl": "Kleurbanden gladmaken",

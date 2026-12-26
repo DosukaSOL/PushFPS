@@ -622,9 +622,9 @@ std::wstring pinName(IPin* pin){
 // Some filters expose more than one audio capture pin (e.g. AVerMedia GC573
 // lists a stereo-only "Audio Mixer" pin before an 8-channel "Audio" pin).
 // With `widest` keep the earliest pin unless a later one offers more channels; without it the earliest.
-// PushFPS (issue 53): only a surround layout chosen in the capture dialog asks for the widest pin. Taking it
-// by default (the engine release's rule, in 4.8.0) left GC573 users with a stereo device without the centre
-// channel, the voices, and 4.7.1, which took the card's own stereo mixer, had them.
+// PushFPS (issue 53): only a capture path that asks for 6 or 8 channels (its audioChannels option) takes the
+// widest pin. Taking it by default (the engine release's rule, in 4.8.0) left GC573 users with a stereo device
+// without the centre channel, the voices, and 4.7.1, which took the card's own stereo mixer, had them.
 void keepWidestAudioPin(ComPtr<IPin>& best,unsigned& bestChannels,const ComPtr<IPin>& candidate,bool widest=true){
     if(!widest){if(!best)best=candidate;return;}
     const unsigned channels=maxAudioChannels(candidate.Get());
