@@ -6,7 +6,11 @@ Studio builds on Linux, `plugins/obs-filters/rnnoise` of https://github.com/obsp
 Licence: BSD-3-Clause; see COPYING and the header of each file.
 Copyright (c) 2017 Mozilla, 2007-2017 Jean-Marc Valin, 2005-2017 Xiph.Org Foundation, 2003-2004 Mark Borgerding.
 
-Copied unchanged (the training script and the build helper of that folder are left out):
+Copied unchanged (the training script and the build helper of that folder are left out). PushFPS's build
+(`pushfps_rnnoise` in CMakeLists.txt) gives every name these files define a `pushfps_rnn_` prefix with compile
+definitions, apart from the public `rnnoise_create`, `rnnoise_destroy`, `rnnoise_get_size`, `rnnoise_init` and
+`rnnoise_process_frame`: they carry CELT's FFT, LPC and pitch code under Opus's names, and PushFPS.exe also links
+the static Opus library.
 
 | File | SHA-256 |
 |---|---|

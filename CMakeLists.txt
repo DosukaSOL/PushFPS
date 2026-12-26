@@ -1654,6 +1654,18 @@ add_library(pushfps_rnnoise STATIC
 set_target_properties(pushfps_rnnoise PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
 target_include_directories(pushfps_rnnoise SYSTEM PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party/rnnoise/include)
 target_compile_definitions(pushfps_rnnoise PRIVATE COMPILE_OPUS _USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS)
+# RNNoise carries its own copies of CELT's FFT, LPC and pitch code under Opus's names (opus_fft_c, _celt_lpc,
+# pitch_downsample, ...), and PushFPS.exe also links the static Opus library (PS5 Remote Play, Moonlight). The
+# first build failed on three of those names (LNK2005), and with the others the linker could have taken Opus's
+# object for a name RNNoise asks for, whose arguments differ (pitch_downsample takes an extra arch there). Every
+# name RNNoise's objects define, apart from its public rnnoise_create / _destroy / _get_size / _init /
+# _process_frame, is given a name of its own here, so the files stay unchanged and nothing is shared with Opus.
+foreach(pushfps_rnn_name _celt_autocorr _celt_lpc celt_fir celt_iir celt_pitch_xcorr common compute_band_corr
+        compute_band_energy compute_rnn interp_band_gain opus_fft_alloc opus_fft_alloc_arch_c opus_fft_alloc_twiddles
+        opus_fft_c opus_fft_free opus_fft_free_arch_c opus_fft_impl opus_ifft_c pitch_downsample pitch_filter
+        pitch_search remove_doubling rnnoise_model_free rnnoise_model_from_file rnnoise_model_orig)
+  target_compile_definitions(pushfps_rnnoise PRIVATE ${pushfps_rnn_name}=pushfps_rnn_${pushfps_rnn_name})
+endforeach()
 if(MSVC)
   target_compile_options(pushfps_rnnoise PRIVATE /W3 /wd4244 /wd4305 /wd4267 /wd4018 /wd4996 /WX-)
 endif()
