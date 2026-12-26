@@ -124,14 +124,16 @@ jobs:
         shell: bash
         run: |
           set -e
+          # The runner's Git Bash has no unzip any more (December 2026): Python's zipfile extracts the archives.
+          unz() { python -m zipfile -e "$1" "$2"; }
           git clone -q --depth 1 --branch "$NVCODEC_TAG" https://github.com/FFmpeg/nv-codec-headers.git nv-codec-headers
-          curl -sSfL "$CUDART_ZIP" -o cudart.zip && unzip -q cudart.zip -d cudart && mv cudart/*/ cudart-root
+          curl -sSfL "$CUDART_ZIP" -o cudart.zip && unz cudart.zip cudart && mv cudart/*/ cudart-root
           test -f cudart-root/include/cuda.h
-          gh release download "$XESS_TAG" -R intel/xess -p '*.zip' -O xess.zip && unzip -q xess.zip -d xess
+          gh release download "$XESS_TAG" -R intel/xess -p '*.zip' -O xess.zip && unz xess.zip xess
           find xess -name xefg_swapchain_d3d12.h | head -1
           GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 --branch "$FFX2_TAG" --filter=blob:none --sparse https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK.git ffx2
           git -C ffx2 sparse-checkout set Kits/FidelityFX/api/include Kits/FidelityFX/framegeneration/include Kits/FidelityFX/upscalers/include
-          gh release download "$FFX1_TAG" -R GPUOpen-LibrariesAndSDKs/FidelityFX-SDK -p '*.zip' -O ffx1.zip && unzip -q ffx1.zip -d ffx1
+          gh release download "$FFX1_TAG" -R GPUOpen-LibrariesAndSDKs/FidelityFX-SDK -p '*.zip' -O ffx1.zip && unz ffx1.zip ffx1
           # AMD AMF SDK public headers (MIT), for AMD FRC frame generation (Veyra 2.1.9). Only the headers:
           # the AMF runtime (amfrt64.dll) comes with the user's AMD driver and is never shipped.
           git init -q amf && git -C amf remote add origin https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git
@@ -939,7 +941,7 @@ jobs:
           $pkg = (Get-ChildItem D:\obs-pkg -Directory | Select-Object -First 1).FullName
           # Latest OBS (33+) with only the new plugin layout: what OBS 34 will require.
           ./obs-plugin/ci/obs-load-test.ps1 -PackageDir $pkg -NewLayoutOnly -StopWhen 'capture method' `
-            -Expect '\[pushfps-obs\] loaded version 1\.2\.0', '\[pushfps-obs\] source created',
+            -Expect "\[pushfps-obs\] loaded version $([regex]::Escape($env:OBS_PLUGIN_VERSION))", '\[pushfps-obs\] source created',
                     '\[pushfps-obs\] capture method: game_capture', '\[pushfps-obs\] PushFPS is not running yet'
 
       - uses: actions/upload-artifact@v4
