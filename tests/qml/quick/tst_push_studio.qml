@@ -491,7 +491,7 @@ Item {
             host.dialog = "micfilters"
             verify(filters.shown)
             const row = control(filters, "mic-noise-row")
-            verify(row.visible)
+            tryVerify(function() { return row.visible }, 3000, "the row shows once the dialog has faded in")
             const seg = control(filters, "mic-noise")
             compare(seg.current, "0", "off unless chosen")
             seg.picked("1")
