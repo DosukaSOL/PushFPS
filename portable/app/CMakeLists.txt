@@ -17,6 +17,7 @@ qt_add_executable(pushfps_portable
   src/main.cpp
   src/AppController.cpp src/AppController.h
   src/AudioPassthrough.cpp src/AudioPassthrough.h
+  src/AwakeGuard.cpp src/AwakeGuard.h
   src/CaptureSource.cpp src/CaptureSource.h
   src/FrameView.cpp src/FrameView.h
   src/HudDetection.cpp src/HudDetection.h
@@ -39,8 +40,16 @@ if(APPLE)
   # App Nap off while PushFPS runs (src/MacActivity.mm; OBJCXX is enabled in ../CMakeLists.txt).
   target_sources(pushfps_portable PRIVATE src/MacActivity.mm src/MacActivity.h)
   set_source_files_properties(src/MacActivity.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
-  target_link_libraries(pushfps_portable PRIVATE "-framework Foundation")
+  # IOKit: the display kept on while a picture plays (src/AwakeGuard.h).
+  target_link_libraries(pushfps_portable PRIVATE "-framework Foundation" "-framework IOKit" "-framework CoreFoundation")
   target_compile_definitions(pushfps_portable PRIVATE PUSHFPS_MAC_ACTIVITY=1)
+endif()
+if(UNIX AND NOT APPLE)
+  # The desktop portal's Inhibit while a picture plays (src/AwakeGuard.h). Qt's GUI already brings D-Bus
+  # on Linux, so the AppImage carries nothing more.
+  find_package(Qt6 REQUIRED COMPONENTS DBus)
+  target_link_libraries(pushfps_portable PRIVATE Qt6::DBus)
+  target_compile_definitions(pushfps_portable PRIVATE PUSHFPS_AWAKE_DBUS=1)
 endif()
 # The QML type registration (generated) includes FrameView.h by name.
 target_include_directories(pushfps_portable PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
