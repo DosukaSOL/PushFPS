@@ -297,6 +297,7 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         {"mixGameDb", {-60, 12}},
         {"mixMicDb", {-60, 20}},
         {"micGateDb", {-80, -10}},
+        {"micNoise", {0, 2}},
         // PushFPS streaming mode: desktop audio and the extra input (engine/PushAuxAudio.h), and the
         // scene transition length in ms (0 = cut).
         {"mixDesktopDb", {-60, 12}},
@@ -710,7 +711,7 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
     }
     else if (key == QLatin1String("mixGameDb") || key == QLatin1String("mixGameMuted") || key == QLatin1String("mixMicDb") ||
              key == QLatin1String("mixMicMuted") || key == QLatin1String("micHighPass") || key == QLatin1String("micEqOn") ||
-             key == QLatin1String("micEq") || key == QLatin1String("micGate") || key == QLatin1String("micGateDb") ||
+             key == QLatin1String("micEq") || key == QLatin1String("micGate") || key == QLatin1String("micGateDb") || key == QLatin1String("micNoise") ||
              key == QLatin1String("micCompressor") || key == QLatin1String("mixDesktopOn") || key == QLatin1String("mixDesktopDb") ||
              key == QLatin1String("mixDesktopMuted") || key == QLatin1String("mixAuxOn") || key == QLatin1String("mixAuxDb") ||
              key == QLatin1String("mixAuxMuted") || key == QLatin1String("mixAuxDevice"))

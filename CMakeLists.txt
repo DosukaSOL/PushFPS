@@ -1641,10 +1641,27 @@ target_include_directories(veyra_push_adaptive_fg_tests PRIVATE ${CMAKE_CURRENT_
 add_executable(veyra_push_hud_tests tests/unit/PushHudTests.cpp tests/unit/PushHudPictureTests.cpp src/engine/PushHud.cpp)
 target_compile_features(veyra_push_hud_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_hud_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# PushFPS 4.9: RNNoise (third_party/rnnoise, BSD-3-Clause; PUSHFPS_ORIGIN.md), the microphone's noise
+# suppression (engine/PushNoiseSuppress.h). Third-party C: built at /W3 and never through veyra_apply_warnings.
+add_library(pushfps_rnnoise STATIC
+  third_party/rnnoise/src/celt_lpc.c third_party/rnnoise/src/denoise.c third_party/rnnoise/src/kiss_fft.c
+  third_party/rnnoise/src/pitch.c third_party/rnnoise/src/rnn.c third_party/rnnoise/src/rnn_data.c
+  third_party/rnnoise/src/rnn_reader.c)
+set_target_properties(pushfps_rnnoise PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+target_include_directories(pushfps_rnnoise SYSTEM PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party/rnnoise/include)
+target_compile_definitions(pushfps_rnnoise PRIVATE COMPILE_OPUS _USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS)
+if(MSVC)
+  target_compile_options(pushfps_rnnoise PRIVATE /W3 /wd4244 /wd4305 /wd4267 /wd4018 /wd4996 /WX-)
+endif()
+add_executable(veyra_push_noise_suppress_tests tests/unit/PushNoiseSuppressTests.cpp src/engine/PushNoiseSuppress.cpp)
+target_compile_features(veyra_push_noise_suppress_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_noise_suppress_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(veyra_push_noise_suppress_tests PRIVATE pushfps_rnnoise)
 add_executable(veyra_sound_profile_tests tests/unit/SoundProfileTests.cpp src/sink/SoundProfile.cpp)
   target_compile_features(veyra_sound_profile_tests PRIVATE cxx_std_20)
   target_include_directories(veyra_sound_profile_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-  add_executable(veyra_push_audio_mix_tests tests/unit/PushAudioMixTests.cpp src/engine/PushAudioMix.cpp src/sink/SoundProfile.cpp)
+  add_executable(veyra_push_audio_mix_tests tests/unit/PushAudioMixTests.cpp src/engine/PushAudioMix.cpp src/engine/PushNoiseSuppress.cpp src/sink/SoundProfile.cpp)
+  target_link_libraries(veyra_push_audio_mix_tests PRIVATE pushfps_rnnoise)
   add_executable(veyra_push_studio_sources_tests tests/unit/PushStudioSourcesTests.cpp src/engine/PushLayerSourcesShape.cpp src/engine/PushAuxFifo.cpp)
   target_compile_features(veyra_push_studio_sources_tests PRIVATE cxx_std_20)
   target_compile_definitions(veyra_push_studio_sources_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -2358,7 +2375,7 @@ add_executable(veyra_sr_reconstruction_tests tests/integration/SrReconstructionT
   target_link_libraries(veyra_repair_fg_tests PRIVATE veyra_pipeline veyra_sinks veyra_nvof)
 
   # Headless quality-core runner (Playbook R3.3): the phase5 gate's quality
-  add_library(veyra_engine STATIC src/engine/EngineController.cpp src/engine/EngineWatchdog.cpp src/engine/CaptureDriverWorker.cpp src/engine/PreviewGpuSession.cpp src/engine/CaptureGraphPreparation.cpp src/engine/LiveScreenshot.cpp src/engine/EngineControllerImage.cpp src/engine/PosterFrame.cpp src/engine/EffectChain.cpp src/engine/PresetLibrary.cpp src/ui/PlayerUiFacade.cpp src/engine/TiledImageProcessor.cpp src/engine/PresetStore.cpp src/engine/VideoPresenter.cpp src/engine/PushMeasureClockDraw.cpp src/engine/DisplayStateService.cpp src/engine/VideoExportJob.cpp src/engine/ExportStreams.cpp src/engine/ExportQueue.cpp src/engine/ExportJobManager.cpp src/engine/Subtitles.cpp src/engine/FgCompatibilityProbe.cpp src/engine/LiveRecorder.cpp src/engine/PushPartWriter.cpp src/engine/ReplayBuffer.cpp src/engine/MicrophoneCapture.cpp src/engine/PushHud.cpp src/engine/PushHudSampler.cpp src/engine/RecordingCompare.cpp src/engine/RecordingComparePlan.cpp src/engine/LiveStream.cpp src/engine/Mp4Finalize.cpp src/engine/PushAudioMix.cpp src/engine/PushStreamOverlay.cpp src/engine/PushLayerSources.cpp src/engine/PushLayerSourcesShape.cpp src/engine/PushAuxAudio.cpp src/engine/PushAuxFifo.cpp src/engine/PushQuality.cpp src/engine/PushQualityProbe.cpp src/engine/PushInputLatency.cpp src/engine/PushInputLatencyProbe.cpp)
+  add_library(veyra_engine STATIC src/engine/EngineController.cpp src/engine/EngineWatchdog.cpp src/engine/CaptureDriverWorker.cpp src/engine/PreviewGpuSession.cpp src/engine/CaptureGraphPreparation.cpp src/engine/LiveScreenshot.cpp src/engine/EngineControllerImage.cpp src/engine/PosterFrame.cpp src/engine/EffectChain.cpp src/engine/PresetLibrary.cpp src/ui/PlayerUiFacade.cpp src/engine/TiledImageProcessor.cpp src/engine/PresetStore.cpp src/engine/VideoPresenter.cpp src/engine/PushMeasureClockDraw.cpp src/engine/DisplayStateService.cpp src/engine/VideoExportJob.cpp src/engine/ExportStreams.cpp src/engine/ExportQueue.cpp src/engine/ExportJobManager.cpp src/engine/Subtitles.cpp src/engine/FgCompatibilityProbe.cpp src/engine/LiveRecorder.cpp src/engine/PushPartWriter.cpp src/engine/ReplayBuffer.cpp src/engine/MicrophoneCapture.cpp src/engine/PushHud.cpp src/engine/PushHudSampler.cpp src/engine/RecordingCompare.cpp src/engine/RecordingComparePlan.cpp src/engine/LiveStream.cpp src/engine/Mp4Finalize.cpp src/engine/PushAudioMix.cpp src/engine/PushNoiseSuppress.cpp src/engine/PushStreamOverlay.cpp src/engine/PushLayerSources.cpp src/engine/PushLayerSourcesShape.cpp src/engine/PushAuxAudio.cpp src/engine/PushAuxFifo.cpp src/engine/PushQuality.cpp src/engine/PushQualityProbe.cpp src/engine/PushInputLatency.cpp src/engine/PushInputLatencyProbe.cpp)
   target_sources(veyra_pipeline PRIVATE src/guidance/AmdOpticalFlow.cpp
     src/guidance/GpuDisOpticalFlow.cpp third_party/gpu-dis/src/gpu/native_strict_dis_provider.cpp)
   target_include_directories(veyra_pipeline PRIVATE third_party/gpu-dis/src/gpu)
@@ -2386,6 +2403,7 @@ add_executable(veyra_sr_reconstruction_tests tests/integration/SrReconstructionT
   target_compile_options(veyra_engine PRIVATE /utf-8)
   target_compile_definitions(veyra_engine PUBLIC VEYRA_PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}" VEYRA_SHADER_DIR="${CMAKE_BINARY_DIR}/shaders")
   target_link_libraries(veyra_engine PUBLIC veyra_pipeline veyra_sources veyra_sinks veyra_ngx veyra_nvof)
+  target_link_libraries(veyra_engine PRIVATE pushfps_rnnoise)   # PushFPS 4.9: the microphone's noise suppression
   # PushFPS streaming mode sources: Media Foundation source reader (webcam, video file), GDI (windows).
   target_link_libraries(veyra_engine PRIVATE mfreadwrite mfplat mfuuid mf gdi32 user32 mmdevapi)
   # PushFPS: PushFlow through the real enhancement graph, as the program runs it (the test 3.2.0 lacked:
