@@ -521,6 +521,10 @@ veyra_add_compute_shader(veyra_shader_push_compare_raw PushCompareRaw)
 veyra_add_compute_shader(veyra_shader_push_compare_overlay PushCompareOverlay)
 veyra_add_compute_shader(veyra_shader_push_layer_blend PushLayerBlend)
 veyra_add_compute_shader(veyra_shader_push_canvas_convert PushCanvasConvert)
+# PushFPS 4.9 colour vision assist: test only, the present shader's include run over a row of colours (PushGpuTests).
+veyra_add_compute_shader(veyra_shader_push_colour_vision_check PushColourVisionCheck)
+# PushFPS 4.9 band smoothing: test only, the present shader's include run over a test picture (PushGpuTests).
+veyra_add_compute_shader(veyra_shader_push_deband_check PushDebandCheck)
 # PushFPS ambient fill (engine/PushAmbient.h): the frame averaged down and blurred for the bars beside the picture.
 veyra_add_compute_shader(veyra_shader_push_ambient_down PushAmbientDown)
 veyra_add_compute_shader(veyra_shader_push_ambient_blur PushAmbientBlur)
@@ -839,7 +843,7 @@ add_executable(veyra_push_gpu_tests tests/integration/PushGpuTests.cpp src/engin
 target_compile_features(veyra_push_gpu_tests PRIVATE cxx_std_20)
 target_compile_options(veyra_push_gpu_tests PRIVATE /utf-8)
 target_link_libraries(veyra_push_gpu_tests PRIVATE veyra_pipeline)
-add_dependencies(veyra_push_gpu_tests veyra_shader_push_overlay veyra_shader_push_overlay_fill veyra_shader_push_overlay_compose veyra_shader_push_guard veyra_shader_push_predict veyra_shader_nr_residual veyra_shader_push_hud_lock_update veyra_shader_push_hud_lock_compose veyra_shader_push_hud_still veyra_shader_push_compare_sbs veyra_shader_push_compare_vertical veyra_shader_push_compare_raw veyra_shader_push_compare_overlay veyra_shader_push_layer_blend veyra_shader_push_canvas_convert veyra_shader_push_ambient_down veyra_shader_push_ambient_blur veyra_shader_push_flow_pack veyra_shader_push_flow_unpack veyra_shader_push_flow_reconstruct)
+add_dependencies(veyra_push_gpu_tests veyra_shader_push_colour_vision_check veyra_shader_push_deband_check veyra_shader_push_overlay veyra_shader_push_overlay_fill veyra_shader_push_overlay_compose veyra_shader_push_guard veyra_shader_push_predict veyra_shader_nr_residual veyra_shader_push_hud_lock_update veyra_shader_push_hud_lock_compose veyra_shader_push_hud_still veyra_shader_push_compare_sbs veyra_shader_push_compare_vertical veyra_shader_push_compare_raw veyra_shader_push_compare_overlay veyra_shader_push_layer_blend veyra_shader_push_canvas_convert veyra_shader_push_ambient_down veyra_shader_push_ambient_blur veyra_shader_push_flow_pack veyra_shader_push_flow_unpack veyra_shader_push_flow_reconstruct)
 
 # PushFlowBench (tools/pushflow_bench): PushFlow timings on this PC's GPU, as JSON; shipped next to PushFPS.exe.
 add_executable(veyra_pushflow_bench tools/pushflow_bench/main.cpp)
@@ -1653,6 +1657,10 @@ target_compile_definitions(pushfps_rnnoise PRIVATE COMPILE_OPUS _USE_MATH_DEFINE
 if(MSVC)
   target_compile_options(pushfps_rnnoise PRIVATE /W3 /wd4244 /wd4305 /wd4267 /wd4018 /wd4996 /WX-)
 endif()
+# PushFPS 4.9 colour vision assist (engine/PushColourVision.h): the reference the present shader is held to.
+add_executable(veyra_push_colour_vision_tests tests/unit/PushColourVisionTests.cpp)
+target_compile_features(veyra_push_colour_vision_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_colour_vision_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_executable(veyra_push_noise_suppress_tests tests/unit/PushNoiseSuppressTests.cpp src/engine/PushNoiseSuppress.cpp)
 target_compile_features(veyra_push_noise_suppress_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_noise_suppress_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
