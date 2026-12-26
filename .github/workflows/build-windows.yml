@@ -887,7 +887,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       OBS_HEADERS_TAG: 31.0.0
-      OBS_PLUGIN_VERSION: 1.2.0
+      OBS_PLUGIN_VERSION: 1.3.0
     steps:
       - uses: actions/checkout@v4
         with:
