@@ -237,10 +237,16 @@ QVariantList QmlPlayerBridge::captureAudioInputs() const {
     // Only what the user picks explicitly is ever opened (1.4.4 rule).
     QVariantList out{QVariantMap{{"id", source::kCaptureAudioDisabled}, {"label", tr("不采集音频")}}};
     if(impl_->captureAudioMissing)out<<QVariantMap{{"id",-4},{"label",tr("上次的音频输入未连接")},{"disabled",true}};
-    for (const auto& d : impl_->captureVideo)
-        if (d.path == impl_->captureDevice)
-            out << QVariantMap{{"id", source::kCaptureAudioFromVideoDevice},
-                               {"label", d.hasEmbeddedAudio ? tr("视频设备内置音频（已检测）") : tr("尝试视频设备内置音频")}};
+    for (const auto& d : impl_->captureVideo) {
+        if (d.path != impl_->captureDevice) continue;
+        out << QVariantMap{{"id", source::kCaptureAudioFromVideoDevice},
+                           {"label", d.hasEmbeddedAudio ? tr("视频设备内置音频（已检测）") : tr("尝试视频设备内置音频")}};
+        // The card's own stereo mixer stays the default (issue 53); surround is only opened when picked.
+        if (source::isGc573CaptureDevice(d.path)) {
+            out << QVariantMap{{"id", source::kCaptureAudioGc573Lpcm}, {"label", QStringLiteral("GC573 HDMI LPCM 5.1 / 7.1")}};
+            out << QVariantMap{{"id", source::kCaptureAudioGc573LpcmSwapped}, {"label", QStringLiteral("GC573 HDMI LPCM 5.1 / 7.1 (C <-> LFE)")}};
+        }
+    }
     for (size_t i = 0; i < impl_->captureAudio.size(); ++i) {
         const auto& device = impl_->captureAudio[i];
         const auto label = device.virtualSpeaker ? tr("PushFPS 虚拟扬声器 · %1").arg(utf8Of(device.name))
@@ -265,7 +271,9 @@ int QmlPlayerBridge::captureAudioSuggestion() const {
 }
 int QmlPlayerBridge::captureAudioChoice() const { return impl_->captureAudioMissing?-4:impl_->captureAudioChoice; }
 void QmlPlayerBridge::setCaptureAudioChoice(int choice) {
-    if (choice < source::kCaptureAudioFromVideoDevice || choice >= int(impl_->captureAudio.size())) return;
+    if (source::captureAudioIsGc573Lpcm(choice)) {
+        if (!source::isGc573CaptureDevice(impl_->captureDevice)) return;
+    } else if (choice < source::kCaptureAudioFromVideoDevice || choice >= int(impl_->captureAudio.size())) return;
     impl_->captureAudioChoice = choice;
     impl_->captureAudioMissing=false;
     // Remember the audio choice for this device as soon as it is picked, not only on

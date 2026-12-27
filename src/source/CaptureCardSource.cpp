@@ -1,5 +1,6 @@
 #include "veyra/source/CaptureCardSource.h"
 #include "veyra/source/PushTimedProbe.h"
+#include "veyra/source/PushGc573Channels.h"
 #include "veyra/source/CaptureStartFallback.h"
 #include "veyra/sink/AudioGain.h"
 #include "veyra/source/DeckLinkCapture.h"
@@ -822,7 +823,7 @@ bool parseCapturePath(std::wstring_view path,CaptureSelection& selection){
         for(size_t i=0;i<fields.size();++i){const size_t end=path.find(L':',cursor);if(i+1<fields.size()){if(end==std::wstring_view::npos)return false;fields[i]=path.substr(cursor,end-cursor);cursor=end+1;}else{if(end!=std::wstring_view::npos)return false;fields[i]=path.substr(cursor);}}
         if(fields[0].empty()||!decodePath(fields[0],selection.videoPath)||!parseInt(fields[1],selection.format)||!parseInt(fields[2],selection.audio)||!decodePath(fields[3],selection.audioPath)||!parseUnsigned(fields[4],selection.colorOverride)||selection.format<0||!validCaptureColorOverride(selection.colorOverride))return false;
         if(selection.audio!=kCaptureAudioDisabled&&!captureAudioIsEmbedded(selection.audio)&&!captureAudioIsWasapi(selection.audio)&&selection.audio<0)return false;
-        if(selection.audio==kCaptureAudioGc573Lpcm&&!isGc573CaptureDevice(selection.videoPath))return false;
+        if(captureAudioIsGc573Lpcm(selection.audio)&&!isGc573CaptureDevice(selection.videoPath))return false;
         if(selection.audioChannels&&((selection.audio<0&&selection.audio!=kCaptureAudioFromVideoDevice)||
            (selection.audio==kCaptureAudioFromVideoDevice&&decklink::isPath(selection.videoPath))))return false;
         if((selection.audio>=0||captureAudioIsWasapi(selection.audio))&&selection.audioPath.empty())return false;selection.stable=true;return true;
@@ -1906,7 +1907,7 @@ std::optional<int> CaptureCardSource::recommendCaptureAudio(std::wstring_view vi
 
 std::wstring CaptureCardSource::makeCapturePath(unsigned videoIndex,const CaptureDevice& video,int format,int audioMode,const CaptureDevice* audio,unsigned colorOverride,double requestedFps,std::wstring_view formatKey,unsigned audioChannels){
     if(!validCaptureFrameRate(requestedFps)||!validCaptureColorOverride(colorOverride)||!validCaptureAudioChannels(audioChannels))return {};
-    if(audioMode==kCaptureAudioGc573Lpcm&&(audio||!isGc573CaptureDevice(video.path)))return {};
+    if(captureAudioIsGc573Lpcm(audioMode)&&(audio||!isGc573CaptureDevice(video.path)))return {};
     if(audioChannels&&(video.path.empty()||(audioMode==kCaptureAudioFromVideoDevice
        ? audio||decklink::isPath(video.path) : audioMode<0||!audio||audio->wasapi||audio->path.empty())))return {};
     const auto suffix=capturePathOptions(requestedFps,encodePath(formatKey),audioChannels);
@@ -2495,7 +2496,7 @@ bool CaptureCardSource::configureDevice(const SourceOpenDesc& desc) {
         // Preserve the explicit receiver passthrough preference. Automatic mode
         // uses the vendor graph, PCM-only never arms the non-PCM component.
         bool audioReady=false;
-        if(audio==kCaptureAudioGc573Lpcm||selection.audioChannels){
+        if(captureAudioIsGc573Lpcm(audio)||selection.audioChannels){
             audioReady=connectDirectShowAudio(desc);
         }else if(p.audioIngressMode==2){
             if(useVendor)applyVendorAudioSwitch(wantedName,wantedPath);
@@ -2507,7 +2508,7 @@ bool CaptureCardSource::configureDevice(const SourceOpenDesc& desc) {
         }
         if(!audioReady){
             p.audioRecovery.disable();
-            p.audioError=selection.audioChannels?L"所选多声道 PCM 输入不可用；视频继续运行":audio==kCaptureAudioGc573Lpcm
+            p.audioError=selection.audioChannels?L"所选多声道 PCM 输入不可用；视频继续运行":captureAudioIsGc573Lpcm(audio)
                 ? L"GC573 的 HDMI LPCM 7.1 格式不可用；视频继续运行"
                 : L"采集音频设备或 PCM 格式不可用；视频继续运行";
             log::warn("capture-audio","audio connection unavailable; retaining video capture (DirectShow audio recovery disabled)");
@@ -2758,7 +2759,8 @@ bool CaptureCardSource::connectVendorAudio(const std::wstring& deviceName,const 
 bool CaptureCardSource::connectDirectShowAudio(const SourceOpenDesc& desc){
     auto& p=*p_;CaptureSelection selection;if(!parseCapturePath(desc.path,selection))return false;
     const int audio=selection.audio;HRESULT hr=S_OK;
-    const bool gc573Lpcm=audio==kCaptureAudioGc573Lpcm;
+    const bool gc573Lpcm=captureAudioIsGc573Lpcm(audio);
+    const bool gc573Swap=audio==kCaptureAudioGc573LpcmSwapped;
     ComPtr<IBaseFilter> audioFilter;const bool embedded=captureAudioIsEmbedded(audio);
     if(embedded){
         // Some capture cards expose video and HDMI audio on one
@@ -2913,7 +2915,8 @@ if(surroundPins.empty()&&audioTypes.empty()&&(!allowBitstream||bitstreamTypes.em
                     if((++format.rejected&(format.rejected-1))==0)log::warn("capture-audio-carrier",std::format("audio session rejected decoded block channels={} rejected={}",block.channels,format.rejected));
                     return false;
                 },p.hdmiTap());
-            hr=createNativeAudioSink(*type,[&p,target,probe,router,decodedFormat,pcm=parsed,clock=CaptureAudioClock{},rate=parsed.wave.nAvgBytesPerSec,warned=false](IMediaSample* sample) mutable {
+            hr=createNativeAudioSink(*type,[&p,target,probe,router,decodedFormat,pcm=parsed,clock=CaptureAudioClock{},rate=parsed.wave.nAvgBytesPerSec,warned=false,
+                gc573=gc573Lpcm&&parsed.wave.nBlockAlign==kGc573FrameBytes,gc573Swap,levels=Gc573Levels{},swapped=std::vector<uint8_t>{}](IMediaSample* sample) mutable {
                 if(!p.acceptingSamples())return S_OK;
                 BYTE* bytes=nullptr;REFERENCE_TIME begin=0,end=0;
                 const auto pointerHr=sample->GetPointer(&bytes);if(FAILED(pointerHr))return pointerHr;
@@ -2931,6 +2934,17 @@ if(surroundPins.empty()&&audioTypes.empty()&&(!allowBitstream||bitstreamTypes.em
                         if(!ok)return E_FAIL;
                     }
                     if(routed.route==PcmCarrierRouter::Route::Withheld)return S_OK;
+                }
+                if(gc573){
+                    // Measured as delivered, before the correction: this line says where the voices arrive.
+                    const auto size=size_t(sample->GetActualDataLength());
+                    levels.add(bytes,size);
+                    if(levels.frames()>=48000*5){
+                        const auto db=levels.take();
+                        log::info("gc573-levels",std::format("dBFS as delivered ch1={:.1f} ch2={:.1f} ch3={:.1f} ch4={:.1f} ch5={:.1f} ch6={:.1f} ch7={:.1f} ch8={:.1f} swapCentreLfe={}",
+                            db[0],db[1],db[2],db[3],db[4],db[5],db[6],db[7],gc573Swap?1:0));
+                    }
+                    if(gc573Swap)bytes=const_cast<BYTE*>(swapCentreLfe(bytes,size,swapped).data());
                 }
                 return target->push(bytes,size_t(sample->GetActualDataLength()),pts,sample->IsDiscontinuity()==S_OK)?S_OK:E_FAIL;
             },candidate,terminal);
