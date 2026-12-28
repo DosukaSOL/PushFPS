@@ -132,6 +132,11 @@ static QVariantMap scanEffectCapabilities() {
     }
     add("sr0", H::Nvidia, exists(nr / "nvngx_dlss.dll"), QObject::tr("需要 NVIDIA RTX 显卡"));
     for (int i = 1; i <= 4; ++i) add("sr" + QString::number(i), H::Nvidia, exists(nr / "nvngx_vsr.dll"), QObject::tr("需要 NVIDIA RTX 显卡"));
+    // RTX Video SR 1:1 AI Deblur (12..15): NVIDIA's VSR 1.8.3 model beside the VFG runtime, the file
+    // EnhanceGraph's resolveVsr183Directory() looks for; without it the graph has nothing to run.
+    const auto vfgDirectory = pipeline::VfgBackend::runtimeDirectory(nr.wstring());
+    const bool vsr183 = !vfgDirectory.empty() && exists(std::filesystem::path(vfgDirectory) / "nvngx_vsr.dll");
+    for (int q : {12, 13, 14, 15}) add("sr" + QString::number(q), H::Nvidia, vsr183, QObject::tr("需要 NVIDIA RTX 显卡"));
     // RTX Video SR high bitrate / streaming: Video Effects VideoSuperRes, from the VFG runtime directory.
     const bool vfxSr = pipeline::VfxSrBackend::runtimeAvailable(nr.wstring());
     for (int q : {16, 17, 18, 19}) add("sr" + QString::number(q), H::Nvidia, vfxSr, QObject::tr("需要 NVIDIA RTX 显卡"));
@@ -258,7 +263,7 @@ QString disableUnavailableEffects(engine::ChainConfiguration& configuration) {
         const auto runs = [&](uint32_t quality) { return caps.value("sr" + QString::number(quality)).toMap().value("available").toBool(); };
         if (globals.dualSrEnabled && !runs(globals.dualSrQuality)) {
             const auto saved = globals.dualSrQuality;
-            if (runs(globals.videoSrQuality)) globals.dualSrQuality = globals.videoSrQuality;
+            if (runs(globals.videoSrQuality) && !engine::deblurVideoSr(globals.videoSrQuality)) globals.dualSrQuality = globals.videoSrQuality;
             else globals.dualSrEnabled = false;
             veyra::log::warn("effect-availability", std::format("double SR second quality={} unavailable; second={} enabled={}",
                 saved, globals.dualSrQuality, globals.dualSrEnabled));
@@ -303,6 +308,7 @@ QVariantList QmlPlayerBridge::srBackendChoices() const {
     struct Entry { QString id; int capability; QString label; };
     for (const auto& entry : std::initializer_list<Entry>{{"0", 0, "DLSS SR"}, {"rtx", 4, tr("RTX 视频超分 · 标准")},
             {"rtx-hb", 16, tr("RTX 视频超分 · 高码率")}, {"rtx-st", 21, tr("RTX 视频超分 · 流媒体")},
+            {"rtx-db", 13, tr("RTX 视频超分 · 1:1 AI 去模糊")},
             {"5", 5, effectGpu().vendor == 0x1002 ? tr("FSR 3.1 / 4 · 自动兼容") : QString("FSR 3.1")},
             {"6", 6, QStringLiteral("NVIDIA Image Scaling (NIS)")}}) {
         const auto cap = caps.value("sr" + QString::number(entry.capability)).toMap();

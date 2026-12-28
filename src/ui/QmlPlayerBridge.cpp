@@ -399,6 +399,10 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
             const bool on = p.value(QStringLiteral("fgAdaptive")).toBool();
             if (s.fgAdaptive != on) { s.fgAdaptive = on; changed = true; }
         }
+        if (p.contains(QStringLiteral("vsrStrength"))) {
+            const auto percent = unsigned(std::clamp(p.value(QStringLiteral("vsrStrength")).toInt(), 0, 100));
+            if (s.vsrStrength != percent) { s.vsrStrength = percent; changed = true; }
+        }
         if (!defaultFlowApplied && p.contains(QStringLiteral("contentRate"))) {
             const int rate = p.value(QStringLiteral("contentRate")).toInt();
             if(rate>=0&&rate<=int(engine::ContentRate::Capture60To30Original)){

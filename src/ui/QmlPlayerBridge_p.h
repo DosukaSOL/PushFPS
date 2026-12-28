@@ -950,8 +950,14 @@ struct QmlPlayerBridge::Impl {
             engine::PresetLibrary::apply(*preset, settings);
         }
         settings.exportBitrateMbps = exportBitrateMbps;
+        // 1:1 AI Deblur works at the source's size; a size chosen for the export is a plain resize after it.
+        const bool deblur = engine::deblurVideoSr(settings.videoSrQuality);
+        if (deblur) {
+            settings.dualSrEnabled = false;
+            settings.srOutput = exportResolutionIndex > 0 ? pipeline::SrOutput::Target : pipeline::SrOutput::Source;
+        }
         if (exportResolutionIndex >= 0) {
-            settings.sr = exportResolutionIndex != 0;
+            settings.sr = exportResolutionIndex != 0 || (deblur && settings.sr);
             if (settings.sr) {
                 switch (exportResolutionIndex) {
                 case 1: settings.srTarget = pipeline::SrTarget::Qhd; break;
@@ -1115,7 +1121,7 @@ struct QmlPlayerBridge::Impl {
             // A detached singleton owns editable values, not live resources.
             if (!projected->firstOf(engine::EffectType::SuperResolution)) {
                 s.srTarget = previous.srTarget; s.videoSrQuality = previous.videoSrQuality;
-                s.dlssSrModel = previous.dlssSrModel;
+                s.dlssSrModel = previous.dlssSrModel; s.vsrStrength = previous.vsrStrength;
                 s.srPrescale = previous.srPrescale; s.srOutput = previous.srOutput;
                 s.dualSrEnabled=previous.dualSrEnabled;s.dualSrTarget=previous.dualSrTarget;s.dualSrQuality=previous.dualSrQuality;
             }
