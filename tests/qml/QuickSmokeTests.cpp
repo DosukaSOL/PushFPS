@@ -445,10 +445,11 @@ QtObject {
     property string srStageSummary: ""
     property string srStageNote: ""
     property var srBackendChoices: [{id: "0", label: "DLSS SR"}, {id: "rtx", label: "RTX"}, {id: "5", label: "FSR 3.1"},
-                                    {id: "6", label: "NVIDIA Image Scaling (NIS)"}]
-    function srAlgorithmOf(q) { return q >= 1 && q <= 4 ? "rtx" : String(q) }
-    function srTierOf(q) { return q >= 1 && q <= 4 ? q : 0 }
-    function srQualityFor(algorithm, tier) { return algorithm === "rtx" ? (tier >= 1 && tier <= 4 ? tier : 2) : Number(algorithm) }
+                                    {id: "6", label: "NVIDIA Image Scaling (NIS)"}, {id: "rtx-db", label: "RTX 1:1 AI Deblur"}]
+    property int vsrStrength: 100
+    function srAlgorithmOf(q) { return q >= 1 && q <= 4 ? "rtx" : q >= 12 && q <= 15 ? "rtx-db" : String(q) }
+    function srTierOf(q) { return q >= 1 && q <= 4 ? q : q >= 12 && q <= 15 ? q - 11 : 0 }
+    function srQualityFor(algorithm, tier) { return algorithm === "rtx" || algorithm === "rtx-db" ? (tier >= 1 && tier <= 4 ? tier : 2) + (algorithm === "rtx-db" ? 11 : 0) : Number(algorithm) }
     function srTierChoices(q) { return [{id: "1", label: "1"}, {id: "2", label: "2"}, {id: "3", label: "3"}, {id: "4", label: "4"}] }
     signal navigate(string page)
     property string lastOpenedPath: ""

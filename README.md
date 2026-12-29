@@ -1074,6 +1074,10 @@ sharpening that runs on NVIDIA, AMD and Intel graphics. Set the strength with *N
 NVIDIA's default; 0 % only upscales). NIS enlarges up to 2x in one pass, so a 1080p capture fills a 4K
 screen directly; larger factors are finished with regular scaling. It works in SDR and HDR.
 
+On an NVIDIA RTX card the list also has **RTX Video SR · 1:1 AI Deblur** (from Veyra). It does not enlarge
+anything: it cleans up a soft picture at its own size, for a 4K capture on a 4K screen. It has four levels and
+a strength. Ultra at 4K is lowered to Medium by itself when the card has no time for it.
+
 **Keep the HUD sharp.** *Exclude all effects* regions (up to four rectangles or ellipses, from Veyra 2.1.6)
 leave parts of the picture, such as the minimap or the HUD, untouched by every effect and by frame
 generation.

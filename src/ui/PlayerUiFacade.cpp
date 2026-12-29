@@ -131,6 +131,20 @@ PlayerUiFacade::Frame PlayerUiFacade::poll() {
         veyra::log::info("ui-fg-rollback",std::format("rejectedRevision={} restoredBackend={} restoredMultiplier={}",
             snapshot.rejectedRevision,int(pending_.frameGenerationBackend),pending_.multiplier));
     }
+    // The engine lowers 1:1 AI Deblur from Ultra to Medium where a frame would take too long (4K,
+    // applyPreviewDeblurFallback). Once the lower tier runs the interface shows it, so the next
+    // unrelated change does not ask for Ultra again. A newer choice of the user's is left alone.
+    if(pendingSrRevision_&&snapshot.rejectedRevision>=pendingSrRevision_&&
+       snapshot.applied.revision>=snapshot.rejectedRevision&&
+       snapshot.applied.revision==snapshot.desired.revision&&!snapshot.applying&&
+       pending_.sr&&snapshot.applied.sr){
+        using namespace veyra::engine;
+        constexpr auto ultra=videoSrQualityFor(VideoSrFamily::Deblur,4),medium=videoSrQualityFor(VideoSrFamily::Deblur,2);
+        if(pending_.videoSrQuality==ultra&&snapshot.desired.videoSrQuality==medium&&snapshot.applied.videoSrQuality==medium){
+            pending_.videoSrQuality=medium;pendingSrRevision_=snapshot.applied.revision;
+            veyra::log::info("ui-sr-rollback",std::format("rejectedRevision={} quality={}",snapshot.rejectedRevision,pending_.videoSrQuality));
+        }
+    }
     Frame frame;
     frame.snapshot = snapshot;
     frame.changed = !haveLast_ || !sameSnapshot(snapshot, last_);
@@ -157,6 +171,7 @@ bool PlayerUiFacade::applySettings(const veyra::engine::EnhancementSettings& sav
         uint32_t(settings.srPrescale), uint32_t(settings.srOutput)));
     pending_ = settings;
     pendingFgRevision_=acceptedRevision;
+    pendingSrRevision_=acceptedRevision;
     pendingNrRevision_=acceptedRevision;requestedNrRuntime_=settings.nrRuntime;
     requestedFgBackend_=settings.frameGenerationBackend;requestedFgMultiplier_=settings.multiplier;
     requestedVfgQuality_=settings.vfgQuality;

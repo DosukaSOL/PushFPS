@@ -255,6 +255,8 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         {"soundPreset", {0, 6}},
         // PushFPS NVIDIA Image Scaling sharpness in percent (pipeline::setNisSharpness).
         {"nisSharpness", {0, 100}},
+        // RTX Video SR model strength in percent (EnhancementSettings::vsrStrength).
+        {"vsrStrength", {0, 100}},
         // PushFPS fine-tuning of AI picture enhancement (pipeline/PushEnhanceShape.h), whole percentages:
         // how much of the change is kept in the shadows, midtones and highlights and how far hues may
         // turn (100 = as the model made it), and the soft limits on brightening and darkening (0 = none).

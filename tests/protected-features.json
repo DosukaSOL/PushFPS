@@ -2955,6 +2955,49 @@
     }
    ],
    "needs_hardware": "OBS Studio with PushFPS in HDR"
+  },
+  {
+   "id": "F115",
+   "what": "GC573 surround is opened only when picked, with a choice that exchanges centre and LFE (a PS5's 5.1 LPCM arrives with the voices on channel 4)",
+   "guards": [
+    {
+     "file": "src/source/CaptureCardSource.cpp",
+     "contains": "if(gc573Swap)bytes=const_cast<BYTE*>(swapCentreLfe(bytes,size,swapped).data());"
+    },
+    {
+     "file": "src/ui/bridge/Capture.cpp",
+     "contains": "source::kCaptureAudioGc573LpcmSwapped"
+    },
+    {
+     "file": "tests/unit/PushGc573ChannelsTests.cpp",
+     "contains": "only the centre and the subwoofer change places"
+    }
+   ],
+   "needs_hardware": "an AVerMedia GC573 and a console sending 5.1 LPCM"
+  },
+  {
+   "id": "F116",
+   "what": "RTX Video SR's 1:1 AI Deblur is offered where NVIDIA's 1.8.3 model is installed, keeps the picture's size, and is never taken for an upscaler or a second pass",
+   "guards": [
+    {
+     "file": "tests/qml/quick/tst_push_deblur.qml",
+     "ci": "tst_push_deblur",
+     "contains": "function test_never_a_second_pass()"
+    },
+    {
+     "file": "tests/js/push_upscale_test.js",
+     "contains": "1:1 AI Deblur is not offered as an upscaler"
+    },
+    {
+     "file": "src/ui/bridge/Hardware.cpp",
+     "contains": "{\"rtx-db\", 13, tr("
+    },
+    {
+     "file": "src/ui/PlayerUiFacade.cpp",
+     "contains": "pending_.videoSrQuality==ultra&&snapshot.desired.videoSrQuality==medium"
+    }
+   ],
+   "needs_hardware": "an NVIDIA RTX card"
   }
  ]
 }

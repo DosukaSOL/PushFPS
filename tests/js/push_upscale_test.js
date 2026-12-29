@@ -35,6 +35,15 @@ t.same(U.method([{ id: 'future', disabled: false }], 'rtx'), 'future', 'an unkno
 t.same(U.method(amd, undefined), '5', 'no choice yet: one every card runs')
 t.same(U.method(amd, 5), '5', 'a number is read as its text')
 
+// 1:1 AI Deblur is in the bridge's list and enlarges nothing: never what "upscale" switches on.
+const deblur = nvidia.concat([{ id: 'rtx-db', label: 'RTX 1:1', disabled: false }])
+t.check(!U.offered(deblur).some(o => o.id === 'rtx-db') && U.offered(deblur).length === nvidia.length, '1:1 AI Deblur is not offered as an upscaler')
+t.same(U.method(deblur, 'rtx-db'), 'rtx', 'with deblur chosen, upscaling takes the standard RTX model')
+t.same(U.method(amd.concat([{ id: 'rtx-db', disabled: true }]), 'rtx-db'), '5', 'and FSR where that cannot run')
+t.same(U.method([{ id: 'rtx-db', disabled: false }], 'rtx-db'), '', 'on its own it is no upscaler at all')
+t.check(!U.enlarges('rtx-db') && U.enlarges('rtx') && U.enlarges('5') && U.enlarges(''), 'only 1:1 AI Deblur keeps the size')
+t.same(U.label(deblur, 'rtx-db'), 'RTX 1:1', 'it is still named by its label')
+
 // The size.
 t.same(U.targetIndex(2160, 2), 0, '4K screen, 4K target: nothing to change')
 t.same(U.targetIndex(1440, 2), 1, '1440p screen with the standard 4K target: 1440p')

@@ -61,7 +61,9 @@ int wmain(int argc,wchar_t** argv){
         const CaptureDevice gc573{L"Live Gamer 4K",L"PCI#VEN_1461&DEV_0054&SUBSYS_57301461&REV_00"};
         const CaptureDevice other{L"Other card",L"PCI#VEN_1461&DEV_0054&SUBSYS_00001461"};
         const bool encoded=CaptureCardSource::makeCapturePath(0,gc573,0,kCaptureAudioGc573Lpcm,nullptr).find(L":-6::")!=std::wstring::npos;
-        const bool scoped=CaptureCardSource::makeCapturePath(0,other,0,kCaptureAudioGc573Lpcm,nullptr).empty();
+        const bool scoped=CaptureCardSource::makeCapturePath(0,other,0,kCaptureAudioGc573Lpcm,nullptr).empty()&&
+            CaptureCardSource::makeCapturePath(0,other,0,kCaptureAudioGc573LpcmSwapped,nullptr).empty()&&
+            CaptureCardSource::makeCapturePath(0,gc573,0,kCaptureAudioGc573LpcmSwapped,nullptr).find(L":-7::")!=std::wstring::npos;
         const auto embedded=CaptureCardSource::makeCapturePath(0,other,0,kCaptureAudioFromVideoDevice,nullptr,0,0,L"",6);
         const CaptureDevice audio{L"DirectShow PCM",L"dshow-audio-path"};
         const auto separate=CaptureCardSource::makeCapturePath(0,other,0,0,&audio,0,0,L"",8);

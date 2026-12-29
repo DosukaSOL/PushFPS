@@ -450,6 +450,8 @@ class QmlPlayerBridge : public QObject {
     Q_PROPERTY(bool nrUiCorrection READ nrUiCorrection WRITE setNrUiCorrection NOTIFY settingsChanged)
     Q_PROPERTY(int videoSrQuality READ videoSrQuality WRITE setVideoSrQuality NOTIFY settingsChanged)
     Q_PROPERTY(int dlssSrModel READ dlssSrModel WRITE setDlssSrModel NOTIFY settingsChanged)
+    // RTX Video SR model strength, 0..100 % (nvngx_vsr 1.8.3).
+    Q_PROPERTY(int vsrStrength READ vsrStrength WRITE setVsrStrength NOTIFY settingsChanged)
     Q_PROPERTY(QVariantList dlssSrModelChoices READ dlssSrModelChoices CONSTANT)
     // Three-step SR (RTX Video SR). srPrescale: 0 off, 1..4 720p/900p/1080p/1440p,
     // 150..190 a manual 50..90 %. srOutput: 0 keep the SR result, 1 source size, 2..6 2K/4K/5K/6K/7K.
@@ -1165,6 +1167,8 @@ public:
     int dlssSrModel() const;
     void setDlssSrModel(int value);
     QVariantList dlssSrModelChoices() const;
+    int vsrStrength() const;
+    void setVsrStrength(int value);
     int srPrescale() const;
     bool dualSrEnabled() const;
     void setDualSrEnabled(bool enabled);

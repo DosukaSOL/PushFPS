@@ -2071,6 +2071,24 @@
    "ru": "100 — линейно. Выше 100: мелкие движения точнее, быстрые по-прежнему поворачивают быстро"
   },
   {
+   "zh": "100% 为模型原样；边缘过锐或像油画时调低，立即生效。",
+   "src": "qml/SrStageEditor.qml",
+   "zh-TW": "100% 為模型原樣；邊緣過銳或像油畫時調低，立即生效。",
+   "en": "100% is the model as it is. Lower it when edges look too sharp or painted; it acts at once.",
+   "ja": "100% はモデルそのままです。輪郭が鋭すぎたり絵の具のように見えるときは下げてください。すぐに反映されます。",
+   "ko": "100%는 모델 그대로입니다. 윤곽이 너무 날카롭거나 유화처럼 보이면 낮추세요. 바로 적용됩니다.",
+   "nl": "100% is het model zoals het is. Verlaag dit als randen te scherp of geschilderd lijken; het werkt direct.",
+   "de": "100 % ist das Modell unverändert. Verringern, wenn Kanten zu scharf oder wie gemalt wirken; wirkt sofort.",
+   "es": "100 % es el modelo tal cual. Bájalo si los bordes se ven demasiado nítidos o como pintados; actúa al instante.",
+   "fr": "100 % est le modèle tel quel. Baissez si les contours paraissent trop nets ou peints ; l’effet est immédiat.",
+   "it": "100% è il modello così com’è. Abbassalo se i bordi sembrano troppo nitidi o dipinti; agisce subito.",
+   "pt-BR": "100% é o modelo como ele é. Reduza se as bordas parecerem nítidas demais ou pintadas; age na hora.",
+   "tr": "Tam değer (100) modelin kendi hâlidir. Kenarlar fazla keskin veya boyanmış gibi görünüyorsa düşürün; hemen etki eder.",
+   "ar": "100% هو النموذج كما هو. اخفضها إذا بدت الحواف حادة جدًا أو كأنها مرسومة؛ يسري التغيير فورًا.",
+   "pl": "100% to model bez zmian. Zmniejsz, gdy krawędzie są zbyt ostre lub wyglądają jak namalowane; działa od razu.",
+   "ru": "100 % — модель как есть. Уменьшите, если края слишком резкие или выглядят нарисованными; действует сразу."
+  },
+  {
    "zh": "100% 是按「宽屏填充」的选择正好放进屏幕的大小",
    "src": "qml/PushCropDialog.qml",
    "zh-TW": "100% 是依「寬螢幕填充」的選擇剛好放進螢幕的大小",
@@ -2141,6 +2159,24 @@
    "ar": "15 ثانية",
    "pl": "15 s",
    "ru": "15 с"
+  },
+  {
+   "zh": "1:1 AI 去模糊运行中（同分辨率清晰度修复）",
+   "src": "src/ui/bridge/Status.cpp",
+   "zh-TW": "1:1 AI 去模糊執行中（同解析度清晰度修復）",
+   "en": "1:1 AI Deblur is running (clearer picture at the same resolution)",
+   "ja": "1:1 AI ぼかし除去が動作中（解像度はそのままで鮮明化）",
+   "ko": "1:1 AI 흐림 제거 실행 중(같은 해상도에서 더 선명하게)",
+   "nl": "1:1 AI-ontwaziging actief (scherper beeld bij dezelfde resolutie)",
+   "de": "1:1 KI-Unschärfeentfernung läuft (klareres Bild bei gleicher Auflösung)",
+   "es": "Corrección de desenfoque IA 1:1 en marcha (imagen más nítida a la misma resolución)",
+   "fr": "Défloutage IA 1:1 en cours (image plus nette à la même résolution)",
+   "it": "Rimozione sfocatura IA 1:1 attiva (immagine più nitida alla stessa risoluzione)",
+   "pt-BR": "Remoção de desfoque IA 1:1 em uso (imagem mais nítida na mesma resolução)",
+   "tr": "1:1 AI Bulanıklık Giderme çalışıyor (aynı çözünürlükte daha net görüntü)",
+   "ar": "إزالة الضبابية بالذكاء الاصطناعي 1:1 تعمل (صورة أوضح بالدقة نفسها)",
+   "pl": "Usuwanie rozmycia AI 1:1 działa (wyraźniejszy obraz w tej samej rozdzielczości)",
+   "ru": "ИИ-устранение размытия 1:1 работает (чётче при том же разрешении)"
   },
   {
    "zh": "1–51，越小画质越好、文件越大；标准为 22",
@@ -9125,6 +9161,24 @@
    "ar": "RTX Video Super Resolution",
    "pl": "RTX Video Super Resolution",
    "ru": "RTX Video Super Resolution"
+  },
+  {
+   "zh": "RTX 视频超分 · 1:1 AI 去模糊",
+   "src": "src/ui/bridge/Hardware.cpp",
+   "zh-TW": "RTX 影片超解析 · 1:1 AI 去模糊",
+   "en": "RTX Video SR · 1:1 AI Deblur",
+   "ja": "RTX 超解像 · 1:1 AI ぼかし除去",
+   "ko": "RTX 비디오 SR · 1:1 AI 흐림 제거",
+   "nl": "RTX Video SR · 1:1 AI-ontwaziging",
+   "de": "RTX Video SR · 1:1 KI-Unschärfeentfernung",
+   "es": "RTX Video SR · Corrección de desenfoque IA 1:1",
+   "fr": "RTX Video SR · Défloutage IA 1:1",
+   "it": "RTX Video SR · Rimozione sfocatura IA 1:1",
+   "pt-BR": "RTX Video SR · Remoção de desfoque IA 1:1",
+   "tr": "RTX Video SR · 1:1 AI Bulanıklık Giderme",
+   "ar": "RTX Video SR · إزالة الضبابية بالذكاء الاصطناعي 1:1",
+   "pl": "RTX Video SR · Usuwanie rozmycia AI 1:1",
+   "ru": "RTX Video SR · ИИ-устранение размытия 1:1"
   },
   {
    "zh": "RTX 视频超分 · 标准",
@@ -22860,6 +22914,24 @@
    "ar": "إزالة الضباب",
    "pl": "Usuwanie zamglenia",
    "ru": "Удаление дымки"
+  },
+  {
+   "zh": "去模糊",
+   "src": "src/ui/bridge/Enhancement.cpp",
+   "zh-TW": "去模糊",
+   "en": "Deblur",
+   "ja": "ぼかし除去",
+   "ko": "흐림 제거",
+   "nl": "Ontwaziging",
+   "de": "Unschärfe entfernen",
+   "es": "Corrección de desenfoque",
+   "fr": "Défloutage",
+   "it": "Rimozione sfocatura",
+   "pt-BR": "Remoção de desfoque",
+   "tr": "Bulanıklık giderme",
+   "ar": "إزالة الضبابية",
+   "pl": "Usuwanie rozmycia",
+   "ru": "Устранение размытия"
   },
   {
    "zh": "去色带",
@@ -53229,6 +53301,24 @@
    "ar": "قوة النموذج",
    "pl": "Siła modelu",
    "ru": "Сила модели"
+  },
+  {
+   "zh": "模型强度（RTX VSR）",
+   "src": "qml/SrStageEditor.qml",
+   "zh-TW": "模型強度（RTX VSR）",
+   "en": "Model strength (RTX VSR)",
+   "ja": "モデルの強さ（RTX VSR）",
+   "ko": "모델 강도(RTX VSR)",
+   "nl": "Modelsterkte (RTX VSR)",
+   "de": "Modellstärke (RTX VSR)",
+   "es": "Intensidad del modelo (RTX VSR)",
+   "fr": "Intensité du modèle (RTX VSR)",
+   "it": "Intensità del modello (RTX VSR)",
+   "pt-BR": "Intensidade do modelo (RTX VSR)",
+   "tr": "Model gücü (RTX VSR)",
+   "ar": "قوة النموذج (RTX VSR)",
+   "pl": "Siła modelu (RTX VSR)",
+   "ru": "Сила модели (RTX VSR)"
   },
   {
    "zh": "模式",

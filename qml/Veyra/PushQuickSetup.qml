@@ -520,7 +520,8 @@ VGroup {
     // on a card without the NVIDIA upscalers is one it cannot run: asking that would switch this row off on
     // exactly the cards it takes another upscaler for.)
     readonly property bool upscalePossible: quick.upscaleChoices.length > 0
-    readonly property bool upscaleOn: veyra.srEnabled === true
+    // 1:1 AI Deblur runs in the same stage and enlarges nothing: with it this row is off.
+    readonly property bool upscaleOn: veyra.srEnabled === true && Upscale.enlarges(quick.upscaleNow)
     readonly property string upscaleNow: typeof veyra.srAlgorithmOf === "function" ? String(veyra.srAlgorithmOf(veyra.videoSrQuality)) : ""
     readonly property bool upscaleGains: Upscale.gains(Number(veyra.sourceHeight || 0), quick.screenHigh)
     // The FSR version really running (AMD's own name for it, e.g. 4.1.1), read while FSR upscales.

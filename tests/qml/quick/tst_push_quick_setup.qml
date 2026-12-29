@@ -427,6 +427,15 @@ Item {
             sw.toggled(true)
             compare(veyra.srTargetIndex, 3)
             veyra.srEnabled = false
+            // 1:1 AI Deblur runs in the same stage and enlarges nothing: the row is off with it, and
+            // switching it on takes the standard RTX model.
+            veyra.srBackendChoices = wasChoices
+            veyra.videoSrQuality = 13; veyra.srEnabled = true
+            verify(!quick.upscaleOn && !sw.checked, "deblur is not upscaling")
+            quick.setUpscale(true)
+            compare(veyra.videoSrQuality, 2)
+            verify(quick.upscaleOn)
+            veyra.srEnabled = false
             // No upscaler at all: the switch cannot be turned on, and nothing is set.
             veyra.srBackendChoices = [{id: "0", label: "DLSS SR", disabled: true}, {id: "6", label: "NIS", disabled: true, note: "needs a hardware card"}]
             verify(!quick.upscalePossible && !sw.enabled)

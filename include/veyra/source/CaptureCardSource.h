@@ -19,11 +19,15 @@ constexpr int kCaptureAudioFromVideoDevice=-2;
 constexpr int kCaptureAudioWasapi=-3; // capture2 only; requires explicit endpoint ID
 constexpr int kCaptureAudioVirtualSpeaker=-5; // capture2 only; dedicated render endpoint
 constexpr int kCaptureAudioGc573Lpcm=-6; // capture2 only; GC573 HDMI audio pin
+constexpr int kCaptureAudioGc573LpcmSwapped=-7; // PushFPS: the same pin, centre and LFE exchanged (PushGc573Channels.h)
+inline bool captureAudioIsGc573Lpcm(int mode) {
+    return mode == kCaptureAudioGc573Lpcm || mode == kCaptureAudioGc573LpcmSwapped;
+}
 inline bool captureAudioIsWasapi(int mode) {
     return mode == kCaptureAudioWasapi || mode == kCaptureAudioVirtualSpeaker;
 }
 inline bool captureAudioIsEmbedded(int mode) {
-    return mode == kCaptureAudioFromVideoDevice || mode == kCaptureAudioGc573Lpcm;
+    return mode == kCaptureAudioFromVideoDevice || captureAudioIsGc573Lpcm(mode);
 }
 bool isGc573CaptureDevice(std::wstring_view path);
 struct CaptureDevice {

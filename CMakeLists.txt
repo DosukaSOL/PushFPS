@@ -1447,6 +1447,10 @@ target_include_directories(veyra_push_compare_line_tests PRIVATE ${CMAKE_CURRENT
 add_executable(veyra_push_audio_trim_tests tests/unit/PushAudioTrimTests.cpp)
 target_compile_features(veyra_push_audio_trim_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_audio_trim_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# GC573 surround: the centre / LFE exchange and the per-channel levels.
+add_executable(veyra_push_gc573_channels_tests tests/unit/PushGc573ChannelsTests.cpp)
+target_compile_features(veyra_push_gc573_channels_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_push_gc573_channels_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # PushFPS Crosshair Hold, the rule itself (pipeline/PushOverlay.h, pure; also builds with g++).
 add_executable(veyra_push_overlay_tests tests/unit/PushOverlayTests.cpp)
 target_compile_features(veyra_push_overlay_tests PRIVATE cxx_std_20)

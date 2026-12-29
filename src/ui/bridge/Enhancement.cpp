@@ -41,6 +41,19 @@ void QmlPlayerBridge::setDlssSrModel(int value) {
     s.dlssSrModel = unsigned(value);
     if (impl_->commit(s)) emit settingsChanged();
 }
+// RTX Video SR model strength in percent (nvngx_vsr 1.8.3). Live: no graph rebuild. A shell
+// preference like the other global controls, because the chain session does not store it.
+int QmlPlayerBridge::vsrStrength() const { return int(settings().vsrStrength); }
+void QmlPlayerBridge::setVsrStrength(int value) {
+    if (value < 0 || value > 100) return;
+    auto s = settings();
+    if (s.vsrStrength == unsigned(value)) return;
+    s.vsrStrength = unsigned(value);
+    if (!impl_->commit(std::move(s))) return;
+    impl_->prefs[QStringLiteral("vsrStrength")] = value;
+    if (!impl_->savePrefs()) veyra::log::warn("ui-prefs", "RTX Video SR strength not saved");
+    emit settingsChanged();
+}
 int QmlPlayerBridge::srPrescale() const { return int(settings().srPrescale); }
 bool QmlPlayerBridge::dualSrEnabled() const { return settings().dualSrEnabled; }
 // Double SR takes every SR backend (user 2026-11-08: DLSS SR and FSR as well).
@@ -48,6 +61,8 @@ void QmlPlayerBridge::setDualSrEnabled(bool enabled){
     auto s=settings();if(s.dualSrEnabled==enabled)return;
     // PushFPS: NVIDIA Image Scaling is a single SR pass.
     if(enabled&&s.videoSrQuality==engine::kVideoSrPushNis){emit notice(tr("NVIDIA Image Scaling 只能单次超分，请先换用其他超分算法"),true);emit settingsChanged();return;}
+    // 1:1 AI Deblur keeps the picture's size: there is no second pass (its rows are hidden).
+    if(enabled&&engine::deblurVideoSr(s.videoSrQuality)){emit settingsChanged();return;}
     s.dualSrEnabled=enabled;
     if(enabled){
         // A kept second algorithm this adapter cannot run follows the base
@@ -73,19 +88,21 @@ int QmlPlayerBridge::dualSrQuality() const {return int(settings().dualSrQuality)
 void QmlPlayerBridge::setDualSrQuality(int quality){
     if(quality<0||!engine::validVideoSrQuality(unsigned(quality)))return;
     if(unsigned(quality)==engine::kVideoSrPushNis){emit notice(tr("NVIDIA Image Scaling 只能单次超分，请先换用其他超分算法"),true);return;}
+    if(engine::deblurVideoSr(unsigned(quality)))return;   // never a second pass: it enlarges nothing
     const auto cap=effectCapabilities().value("sr"+QString::number(quality)).toMap();
     if(!cap.value("available").toBool()){emit notice(cap.value("reason").toString(),true);return;}
     auto s=settings();if(int(s.dualSrQuality)==quality)return;
     s.dualSrQuality=uint32_t(quality);if(impl_->commit(s))emit settingsChanged();
 }
 // Algorithm ids of the SR lists: "rtx" standard, "rtx-hb" high bitrate and
-// "rtx-st" streaming RTX Video SR (each with tiers 1 low .. 4 ultra); DLSS SR
-// and FSR keep their numeric ids.
+// "rtx-st" streaming RTX Video SR, "rtx-db" 1:1 AI Deblur (each with tiers
+// 1 low .. 4 ultra); DLSS SR and FSR keep their numeric ids.
 QString QmlPlayerBridge::srAlgorithmOf(int quality) const {
     if(quality<0||!engine::rtxVideoSr(unsigned(quality)))return QString::number(quality);
     switch(engine::videoSrFamily(unsigned(quality))){
     case engine::VideoSrFamily::HighBitrate:return QStringLiteral("rtx-hb");
     case engine::VideoSrFamily::Streaming:return QStringLiteral("rtx-st");
+    case engine::VideoSrFamily::Deblur:return QStringLiteral("rtx-db");
     default:return QStringLiteral("rtx");
     }
 }
@@ -97,7 +114,8 @@ int QmlPlayerBridge::srTierOf(int quality) const {
 int QmlPlayerBridge::srQualityFor(const QString& algorithm,int tier) const {
     const auto family=algorithm==QLatin1String("rtx")?std::optional(engine::VideoSrFamily::Standard):
         algorithm==QLatin1String("rtx-hb")?std::optional(engine::VideoSrFamily::HighBitrate):
-        algorithm==QLatin1String("rtx-st")?std::optional(engine::VideoSrFamily::Streaming):std::nullopt;
+        algorithm==QLatin1String("rtx-st")?std::optional(engine::VideoSrFamily::Streaming):
+        algorithm==QLatin1String("rtx-db")?std::optional(engine::VideoSrFamily::Deblur):std::nullopt;
     if(family)return int(engine::videoSrQualityFor(*family,tier>=1&&tier<=4?unsigned(tier):engine::kDefaultVideoSrQuality));
     bool ok=false;const int value=algorithm.toInt(&ok);
     return ok&&value>=0&&engine::validVideoSrQuality(unsigned(value))?value:-1;
@@ -117,7 +135,7 @@ QString QmlPlayerBridge::srQualityLabel(int quality,bool withFamily) const {
     const QString tier=tiers[engine::videoSrTier(unsigned(quality))-1];
     if(!withFamily)return tier;
     const auto family=engine::videoSrFamily(unsigned(quality));
-    return (family==engine::VideoSrFamily::HighBitrate?tr("高码率"):family==engine::VideoSrFamily::Streaming?tr("流媒体"):tr("标准"))+QLatin1Char(' ')+tier;
+    return (family==engine::VideoSrFamily::HighBitrate?tr("高码率"):family==engine::VideoSrFamily::Streaming?tr("流媒体"):family==engine::VideoSrFamily::Deblur?tr("去模糊"):tr("标准"))+QLatin1Char(' ')+tier;
 }
 int QmlPlayerBridge::srOutput() const { return int(settings().srOutput); }
 // The double SR reduction works with every SR backend; the supersample shrink

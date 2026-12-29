@@ -23,12 +23,17 @@ function gains(pictureHigh, screenHigh) {
     return p * kSmaller < s
 }
 
+// In the bridge's list of upscalers, but it enlarges nothing: RTX Video SR's 1:1 AI Deblur.
+var kSameSize = "rtx-db"
+
+function enlarges(id) { return id !== kSameSize }
+
 // The upscalers this card can run now: the bridge's choices without the disabled ones.
 function offered(choices) {
     var out = []
     var list = choices || []
     for (var i = 0; i < list.length; ++i)
-        if (list[i] && list[i].disabled !== true && typeof list[i].id === "string" && list[i].id.length > 0) out.push(list[i])
+        if (list[i] && list[i].disabled !== true && typeof list[i].id === "string" && list[i].id.length > 0 && enlarges(list[i].id)) out.push(list[i])
     return out
 }
 
@@ -36,11 +41,13 @@ function offered(choices) {
 // Professional mode is kept). Otherwise the engine would switch the stage off again, as it does for
 // an upscaler the card cannot run, so one every card runs is taken: FSR ("5": FSR 4 where the card
 // and driver have it, FSR 3.1 elsewhere), then NVIDIA Image Scaling ("6", a shader, any card), then
-// whatever is first. "" when there is none.
+// whatever is first. "" when there is none. From 1:1 AI Deblur, which enlarges nothing, it goes to the
+// standard model of the same upscaler.
 function method(choices, current) {
     var list = offered(choices)
     var now = String(current === undefined || current === null ? "" : current)
     var i
+    if (now === kSameSize) now = "rtx"
     for (i = 0; i < list.length; ++i) if (list[i].id === now) return now
     var neutral = ["5", "6"]
     for (var n = 0; n < neutral.length; ++n)
